@@ -211,10 +211,17 @@ def build_duckdb(run_root: str | Path, db_path: str | Path) -> Path:
         )
         first = False
     if spatial:
-        con.execute(
-            "CREATE OR REPLACE VIEW sites_geo AS SELECT * EXCLUDE (geometry), "
-            "ST_GeomFromWKB(geometry) AS geom FROM sites"
-        )
+        # With the spatial extension, GeoParquet geometry may already load as GEOMETRY; otherwise it is WKB.
+        try:
+            con.execute(
+                "CREATE OR REPLACE VIEW sites_geo AS SELECT * EXCLUDE (geometry), "
+                "ST_GeomFromWKB(geometry) AS geom FROM sites"
+            )
+            con.execute("SELECT count(*) FROM sites_geo").fetchone()
+        except Exception:
+            con.execute(
+                "CREATE OR REPLACE VIEW sites_geo AS SELECT * EXCLUDE (geometry), geometry AS geom FROM sites"
+            )
     con.close()
     return Path(db_path)
 
