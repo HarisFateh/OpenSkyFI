@@ -1,0 +1,18 @@
+# Python environment for Roihu CPU nodes (x86_64). Build with Tykky (see setup_env.sh).
+numpy>=1.24
+pandas>=2.0
+geopandas>=0.14
+shapely>=2.0
+pyproj>=3.5
+pyogrio>=0.7
+pyarrow>=14
+h3>=4.0
+duckdb>=0.10
+pyyaml>=6.0
+requests>=2.31
+typer>=0.9
+scipy>=1.10
+pulp>=2.7
+highspy>=1.7
+rasterio>=1.3
+huggingface_hub>=0.20

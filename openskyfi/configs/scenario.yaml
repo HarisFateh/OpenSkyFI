@@ -1,0 +1,69 @@
+# Scenario assumptions. Every number here is an assumption to be replaced or varied in sensitivity runs.
+
+operations:
+  ops_per_day_per_pad: 24           # movements (arrival or departure) per pad per day at maturity
+  share_day: 0.80                   # 07-19
+  share_evening: 0.17               # 19-22
+  share_night: 0.03                 # 22-07
+  noise_receiver_radius_m: 2500
+  noise_receiver_spacing_m: 100
+  uam_annoyance_penalty_db: 5.0     # extra annoyance of novel/tonal rotor noise vs conventional aircraft
+  n_above_threshold_db: 60          # N-above metric (LAmax)
+  n_above_min_events: 10            # persons exposed to >= this many events/day above the threshold
+  atmospheric_absorption_db_per_km: 3.0
+  ground_effect_db: 0.0
+
+energy:
+  grid_gco2_per_kwh: 40             # replace with the Fingrid annual mean (openskyfi fetch fingrid)
+  charging_efficiency: 0.90
+  battery_lifecycle_gco2_per_kwh_delivered: 15
+  load_factor: 0.6                  # average share of seats occupied
+  car_gco2_per_km: 120              # Finnish fleet average-type car (tailpipe); vary 0-160
+  car_occupancy: 1.3
+  ground_detour_factor: 1.35
+
+demand:
+  value_of_time_eur_h: 18           # commuting/leisure; business trips ~ 35 EUR/h
+  fare_base_eur: 15
+  fare_per_km_eur: 3.0
+  car_cost_per_km_eur: 0.35
+  processing_time_min: 10           # check-in, boarding, alighting
+  access_speed_kmh: 15              # average access/egress speed to the vertiport (walk + transit)
+  ground_speed_peak_kmh: 28         # urban leg average speed (free flow); divided by the congestion index
+  urban_leg_km: 8                   # first km of a car trip driven at urban speed
+  regional_speed_kmh: 75            # remaining km (ring roads / motorways)
+  parking_and_walk_min: 5
+  logit_scale: 0.08                 # 1/EUR, utility scale of the binary logit
+  air_mode_constant: -1.5           # alternative-specific constant (novelty, reliability, safety perception)
+  # Long (> 5 km) trips per resident (jobs count 0.5) per day bound for the modelled key destinations:
+  # roughly 0.9 long trips/person/day x ~25 % to airport/CBD/hospital anchors. Calibrate with the HSL
+  # travel survey or the Finnish National Travel Survey (HLT).
+  trip_generation_per_person_day: 0.2
+  parcel_drone_deliveries_per_person_day: 0.004   # unmanned profile: drone-eligible parcels (assumption)
+  min_od_distance_km: 5
+  max_od_distance_km: 120
+
+weather_limits:                     # operational limits (assumed; replace with AFM data)
+  max_mean_wind_ms: 12
+  max_gust_ms: 17
+  icing_temp_range_c: [-12, 2]
+  icing_humidity_pct: 90
+  min_visibility_m: 1500
+  roof_wind_exponent: 0.20          # power-law speed-up with height above 10 m
+  crosswind_tolerance_deg: 30       # wind within +/- this of an operating corridor counts as aligned
+
+economics:
+  rooftop_base_capex_meur: 1.5
+  ground_base_capex_meur: 2.5
+  per_pad_capex_meur: 0.9
+  charger_mw_per_pad: 0.6
+  grid_connection_meur_per_km: 0.8
+  structural_factor_by_class: {strong: 1.0, medium: 1.5, weak: 2.5, unknown: 1.6}
+  revenue_per_trip_eur: 60
+  revenue_per_delivery_eur: 8
+  operating_days: 330
+
+social:
+  sensitive_radius_m: 600
+  heritage_conditional_m: 100
+  hospital_service_radius_m: 800

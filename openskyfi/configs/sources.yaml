@@ -1,0 +1,465 @@
+# Data source catalogue for the OpenSkyFI Vertiport Atlas.
+#
+# redistribution classes (enforced by openskyfi.catalog at export time):
+#   open        - may be redistributed and sold with attribution (e.g. CC BY 4.0)
+#   share_alike - may be redistributed, but derived *databases* must be offered under the same licence (ODbL)
+#   internal    - may be used for analysis inside the organisation; raw data or same-accuracy derivatives
+#                 must NOT be published or sold (licence or contract restrictions)
+#   prohibited  - must not enter the pipeline at all (terms forbid caching / analysis / derived data);
+#                 allowed only as a live visual basemap in a viewer
+#
+# verified: date the URL / licence was last checked by a human. Re-check before any commercial release.
+# Fields marked `verify: true` have an endpoint or layer name that must be confirmed on first run
+# (`openskyfi inspect <source_id>`).
+
+sources:
+
+  # --------------------------------------------------------------- National Land Survey (MML)
+  mml_topo_ogc:
+    name: MML Topographic Database (OGC API Features)
+    publisher: National Land Survey of Finland (Maanmittauslaitos)
+    url: https://avoin-paikkatieto.maanmittauslaitos.fi/maastotiedot/features/v1
+    access: ogc_api_features
+    auth: api_key            # free key from MML "My Account"; env MML_API_KEY
+    licence: CC BY 4.0 (MML open data)
+    redistribution: open
+    attribution: "Contains data from the National Land Survey of Finland Topographic Database (CC BY 4.0)"
+    layers: [buildings_2d, roads, land_use, water, elevation_points, power_lines]
+    crs: EPSG:3067
+    update: continuous
+    verified: 2026-12-09
+
+  mml_buildings_3d:
+    name: MML Buildings 3D (KMTK)
+    publisher: National Land Survey of Finland
+    url: https://www.maanmittauslaitos.fi/en/node/14734
+    access: file_service
+    licence: CC BY 4.0 (MML open data)
+    redistribution: open
+    attribution: "Contains data from the National Land Survey of Finland, Buildings 3D (CC BY 4.0)"
+    layers: [buildings_3d]
+    notes: "Coverage is partial and grows with the laser-scanning programme; use city 3D models where available."
+    verified: 2026-12-09
+
+  mml_dem_2m:
+    name: MML Elevation model 2 m (KM2) via WCS
+    publisher: National Land Survey of Finland
+    url: https://avoin-karttakuva.maanmittauslaitos.fi/ortokuvat-ja-korkeusmallit/wcs/v2
+    access: wcs
+    auth: api_key
+    licence: CC BY 4.0 (MML open data)
+    redistribution: open
+    attribution: "Contains elevation data from the National Land Survey of Finland (CC BY 4.0)"
+    layers: [dem]
+    verify: true
+    verified: 2026-12-09
+
+  mml_laser_05p:
+    name: MML Laser scanning data 0.5 p (open)
+    publisher: National Land Survey of Finland
+    url: https://www.maanmittauslaitos.fi/en/node/398
+    access: file_service
+    licence: CC BY 4.0 (MML open data)
+    redistribution: open
+    attribution: "Contains laser scanning data from the National Land Survey of Finland (CC BY 4.0)"
+    layers: [dsm, roof_flatness]
+    verified: 2026-12-09
+
+  mml_laser_5p:
+    name: MML Laser scanning data 5 p (licensed)
+    publisher: National Land Survey of Finland
+    url: https://www.maanmittauslaitos.fi/en/node/398
+    access: order
+    licence: MML licence for laser scanning 5 p (use inside the organisation)
+    redistribution: internal
+    attribution: "Laser scanning data 5 p (c) National Land Survey of Finland"
+    layers: [dsm_hd, roof_obstacles_hd]
+    notes: >
+      Free use inside the organisation, but the data cannot be published or transferred as such or at a
+      similar accuracy. Only coarse indicators (e.g. a 0-1 flatness class per roof) may leave the pipeline,
+      and only after checking the terms of use.
+    verified: 2026-12-09
+
+  mml_orthophoto:
+    name: MML Orthophotos
+    publisher: National Land Survey of Finland
+    url: https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/orthophotos
+    access: wmts_or_file
+    auth: api_key
+    licence: CC BY 4.0 (MML open data)
+    redistribution: open
+    attribution: "Contains orthophotos from the National Land Survey of Finland (CC BY 4.0)"
+    layers: [orthophoto, roof_segmentation]
+    verify: true
+
+  # --------------------------------------------------------------- Statistics Finland
+  statfi_pop_1km:
+    name: Population grid 1 km x 1 km
+    publisher: Statistics Finland (Tilastokeskus)
+    url: https://geo.stat.fi/geoserver/vaestoruutu/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Statistics Finland, population grid data 1 km x 1 km"
+    layers: [population]
+    crs: EPSG:3067
+    verify: true          # typename changes yearly, e.g. vaestoruutu:vaki2024_1km
+    verified: 2026-12-09
+
+  statfi_grid_db_250m:
+    name: Grid Database 250 m (Ruututietokanta, paid)
+    publisher: Statistics Finland
+    url: https://stat.fi/en/services/statistical-data-services/geographic-data/grid-database
+    access: order
+    licence: Statistics Finland terms for the Grid Database (subject to charge)
+    redistribution: internal
+    attribution: "Statistics Finland, Grid Database"
+    layers: [population_250m, income_250m, jobs_250m]
+    notes: "Results may be published only in a form that does not reveal individual grid cells; cite the source."
+    verified: 2026-12-09
+
+  statfi_paavo:
+    name: Paavo - open data by postal code area
+    publisher: Statistics Finland
+    url: https://geo.stat.fi/geoserver/postialue/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Statistics Finland, Paavo open data by postal code area"
+    layers: [income, jobs, demography]
+    verify: true
+    verified: 2026-12-09
+
+  statfi_municipalities:
+    name: Municipality boundaries (tilastointialueet)
+    publisher: Statistics Finland
+    url: https://geo.stat.fi/geoserver/tilastointialueet/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Statistics Finland, statistical areas"
+    layers: [city_boundary]
+    verify: true
+    verified: 2026-12-09
+
+  # --------------------------------------------------------------- Finnish Environment Institute (Syke)
+  syke_noise_2022:
+    name: Environmental noise maps 2022 (END)
+    publisher: Finnish Environment Institute (Syke)
+    url: https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets
+    access: file_zip
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Finnish Environment Institute (Syke), environmental noise maps 2022"
+    layers: [ambient_noise]
+    verified: 2026-12-09
+
+  syke_protected_areas:
+    name: Nature protected areas and Natura 2000 (INSPIRE PS)
+    publisher: Finnish Environment Institute (Syke)
+    url: https://paikkatiedot.ymparisto.fi/geoserver/inspire_ps/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Finnish Environment Institute (Syke), protected areas"
+    layers: [protected_nature]
+    notes: "Syke asks applications to request a unique identifier for WFS requests (gistuki@syke.fi)."
+    verified: 2026-12-09
+
+  syke_ykr:
+    name: YKR urban structure (localities, urban zones)
+    publisher: Finnish Environment Institute (Syke)
+    url: https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets
+    access: wfs_or_file
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Finnish Environment Institute (Syke), YKR"
+    layers: [urban_zones]
+
+  # --------------------------------------------------------------- Heritage
+  museovirasto_protected:
+    name: Finnish Heritage Agency - protected sites incl. RKY (WFS)
+    publisher: Finnish Heritage Agency (Museovirasto)
+    url: https://geoserver.museovirasto.fi/geoserver/rajapinta_suojellut/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Finnish Heritage Agency, cultural environment data"
+    layers: [heritage]
+    verify: true
+    verified: 2026-12-09
+
+  # --------------------------------------------------------------- Cities (Helsinki Region Infoshare etc.)
+  hel_3d_citygml:
+    name: Helsinki 3D city information model (CityGML LoD2, WFS)
+    publisher: City of Helsinki
+    url: https://kartta.hel.fi/3d/citydb-wfs/wfs
+    access: wfs   # version 2.0.0
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: 3D city model of the City of Helsinki (CC BY 4.0)"
+    layers: [buildings_3d]
+    cities: [helsinki]
+    verified: 2026-12-09
+
+  hel_noise:
+    name: Helsinki EU noise survey (road, rail, metro, tram)
+    publisher: City of Helsinki
+    url: https://kartta.hel.fi/ws/geoserver/avoindata/wfs
+    access: wfs
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: City of Helsinki noise survey (CC BY 4.0)"
+    layers: [ambient_noise]
+    cities: [helsinki]
+    verify: true
+    verified: 2026-12-09
+
+  espoo_3d:
+    name: Espoo 3D city model (CityGML)
+    publisher: City of Espoo
+    url: https://hri.fi/data/en/dataset/espoon-3d-kaupunkimalli
+    access: wfs_or_file
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: City of Espoo 3D city model (CC BY 4.0)"
+    layers: [buildings_3d]
+    cities: [espoo]
+    verified: 2026-12-09
+
+  hel_servicemap:
+    name: Helsinki Region service map API (schools, hospitals, care homes)
+    publisher: City of Helsinki
+    url: https://api.hel.fi/servicemap/v2/
+    access: rest
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Helsinki Region service map (CC BY 4.0)"
+    layers: [sensitive_receptors]
+    cities: [helsinki, espoo, vantaa]
+    verify: true
+
+  # --------------------------------------------------------------- Aviation (Traficom / Fintraffic ANS)
+  traficom_uas_zones:
+    name: UAS geographical zones (machine-readable, ED-269)
+    publisher: Finnish Transport and Communications Agency (Traficom)
+    url: https://traficom.fi/en/uas-geographical-zones/how-apply-uas-geographical-zones
+    access: download
+    licence: Traficom open data terms (check on download)
+    redistribution: open
+    attribution: "Source: Traficom, UAS geographical zones"
+    layers: [airspace_zones]
+    notes: >
+      UAS zones apply to unmanned aircraft only. They are used here for the cargo-drone profile and as a proxy
+      for sensitive airspace; crewed eVTOL constraints come from AIP airspace (CTR, P/R/D areas).
+    verify: true
+    verified: 2026-12-09
+
+  ais_obstacles:
+    name: Air navigation obstacle data (CSV, Area 1 and aerodrome OLS)
+    publisher: Traficom obstacle register, published by Fintraffic ANS (ais.fi)
+    url: https://www.ais.fi/obstacles-suomi-finland
+    access: download_csv
+    licence: AIS publication terms (check)
+    redistribution: open
+    attribution: "Source: Traficom air navigation obstacle register via AIS Finland"
+    layers: [obstacles]
+    notes: "Area 1 file lists obstacles >= 100 m AGL; aerodrome files list OLS-penetrating obstacles > 3 m."
+    verified: 2026-12-09
+
+  ais_airspace:
+    name: AIP Finland airspace (CTR/TIZ, P, R, D areas) - ENR 2.1 / 5.1
+    publisher: Fintraffic ANS
+    url: https://www.ais.fi/en/aeronautical-information-products
+    access: manual_digitisation_or_aixm
+    licence: AIS publication terms (check)
+    redistribution: open
+    attribution: "Source: AIP Finland, Fintraffic ANS"
+    layers: [airspace_restrictions]
+    notes: "Temporary areas (AIP SUP / NOTAM) are excluded; the atlas models the permanent structure only."
+
+  # --------------------------------------------------------------- Weather, energy, traffic
+  fmi_open_data:
+    name: FMI open data (observations, climate normals, HARMONIE forecasts)
+    publisher: Finnish Meteorological Institute
+    url: https://opendata.fmi.fi/wfs
+    access: wfs_stored_query
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Finnish Meteorological Institute open data (CC BY 4.0)"
+    layers: [weather_stations, wind_stats, icing_stats]
+    verified: 2026-12-09
+
+  fingrid_open_data:
+    name: Fingrid open data (CO2 emission factor of electricity)
+    publisher: Fingrid Oyj
+    url: https://data.fingrid.fi/api
+    access: rest
+    auth: api_key           # env FINGRID_API_KEY
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Fingrid open data (CC BY 4.0)"
+    layers: [grid_emission_factor]
+    dataset_ids: {emission_factor_production_realtime: 266}
+    notes: "Consumption-based factor dataset id: confirm in the catalogue (data.fingrid.fi/en/datasets)."
+    verified: 2026-12-09
+
+  digitraffic_tms:
+    name: Digitraffic road traffic measurement system (TMS/LAM)
+    publisher: Fintraffic
+    url: https://tie.digitraffic.fi/api/tms/v1
+    access: rest
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: Fintraffic / digitraffic.fi (CC BY 4.0)"
+    layers: [traffic_stations, congestion]
+    notes: "Send a Digitraffic-User header (rate limiting)."
+    verified: 2026-12-09
+
+  hsl_gtfs:
+    name: HSL GTFS (Helsinki region public transport)
+    publisher: Helsinki Regional Transport Authority (HSL)
+    url: https://infopalvelut.storage.hsldev.com/gtfs/hsl.zip
+    access: download_zip
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Source: HSL open data (CC BY 4.0)"
+    layers: [transit_stops]
+    cities: [helsinki, espoo, vantaa]
+    verify: true
+
+  finap_gtfs:
+    name: National Access Point (FINAP) GTFS feeds for other cities (Waltti, Nysse, Föli ...)
+    publisher: Fintraffic / Traficom NAP
+    url: https://finap.fi
+    access: download_zip
+    licence: per feed (mostly CC BY 4.0)
+    redistribution: open
+    attribution: "Source: transit operators via FINAP"
+    layers: [transit_stops]
+    verify: true
+
+  dgl_ttm2023:
+    name: Helsinki Region Travel Time Matrix 2023
+    publisher: Digital Geography Lab, University of Helsinki
+    url: https://zenodo.org/records/11220980
+    access: download
+    licence: CC BY 4.0
+    redistribution: open
+    attribution: "Digital Geography Lab, University of Helsinki: Helsinki Region Travel Time Matrix 2023 (CC BY 4.0)"
+    layers: [ground_travel_times]
+    cities: [helsinki, espoo, vantaa]
+    notes: "About 22.5 GB; stage it in Allas and read with DuckDB."
+    verified: 2026-12-09
+
+  # --------------------------------------------------------------- Global / European
+  osm:
+    name: OpenStreetMap (Geofabrik Finland extract)
+    publisher: OpenStreetMap contributors
+    url: https://download.geofabrik.de/europe/finland-latest.osm.pbf
+    access: download_pbf
+    licence: ODbL 1.0
+    redistribution: share_alike
+    attribution: "(c) OpenStreetMap contributors, ODbL"
+    layers: [helipads, parking, substations, hospitals, schools, rail_stations]
+    notes: "Keep OSM-derived layers in their own tables so the CC BY 4.0 product stays free of share-alike terms."
+
+  eea_noise_end:
+    name: EEA noise contours reported under the END (2022 round)
+    publisher: European Environment Agency
+    url: https://www.eea.europa.eu/data-and-maps/data/data-on-noise-exposure-2
+    access: download
+    licence: EEA standard re-use policy (attribution)
+    redistribution: open
+    attribution: "Source: European Environment Agency, END noise contours"
+    layers: [ambient_noise]
+    verified: 2026-12-09
+
+  copernicus_sentinel2:
+    name: Copernicus Sentinel-2 imagery / Urban Atlas
+    publisher: European Union, Copernicus
+    url: https://dataspace.copernicus.eu
+    access: download
+    licence: Copernicus free, full and open data policy (attribution)
+    redistribution: open
+    attribution: "Contains modified Copernicus data"
+    layers: [land_cover, imperviousness]
+
+  # --------------------------------------------------------------- From the OpenSkyFI catalogue (config/sources.csv)
+  # Licence not yet reviewed -> class "internal" until a human verifies the terms (export blocks them).
+  hel_buildings_wfs:
+    name: Helsinki building footprints (WFS avoindata:Rakennukset_alue)
+    publisher: City of Helsinki, City Survey Services
+    url: https://kartta.hel.fi/ws/geoserver/avoindata/wfs
+    access: wfs
+    licence: CC BY 4.0 (verify exact layer terms)
+    redistribution: internal
+    attribution: "City of Helsinki, City Survey Services"
+    layers: [buildings_2d]
+    cities: [helsinki]
+    notes: "Acquired by the fail-closed pilot (`openskyfi pilot-helsinki`). Promote to 'open' after terms review."
+  hel_planning:
+    name: Helsinki WFS - zoning / local detailed plans
+    publisher: City of Helsinki
+    url: https://avoindata.suomi.fi/data/en_GB/apiset/helsingin-kaupungin-wfs-palvelu
+    access: wfs
+    licence: review pending
+    redistribution: internal
+    attribution: "City of Helsinki"
+    layers: [zoning]
+    cities: [helsinki]
+  hsy_seutudata:
+    name: HSY SeutuData (land cover, building register derivatives)
+    publisher: Helsinki Region Environmental Services HSY
+    url: https://www.hsy.fi/en/environmental-information/geographic-information/seutudata/
+    access: download
+    licence: per layer (review pending)
+    redistribution: internal
+    attribution: "HSY"
+    layers: [land_cover, buildings_2d]
+    cities: [helsinki, espoo, vantaa]
+  oulu_3d:
+    name: Oulu 3D city model
+    publisher: City of Oulu
+    url: https://api.ouka.fi/3d/index_en.html
+    access: download
+    licence: review pending
+    redistribution: internal
+    attribution: "City of Oulu"
+    layers: [buildings_3d]
+    cities: [oulu]
+  turku_city_model:
+    name: Turku city model and map data
+    publisher: City of Turku
+    url: https://www.turku.fi/tietoa-turusta/kartat-ja-paikkatieto
+    access: download
+    licence: review pending
+    redistribution: internal
+    attribution: "City of Turku"
+    layers: [buildings_3d]
+    cities: [turku]
+  digitransit:
+    name: Digitransit routing API (journey planning, travel times)
+    publisher: Fintraffic / HSL / Waltti
+    url: https://digitransit.fi/en/
+    access: rest
+    auth: api_key
+    licence: API terms (key and terms review)
+    redistribution: internal
+    attribution: "Digitransit"
+    layers: [ground_travel_times]
+
+  # --------------------------------------------------------------- Explicitly excluded
+  google_maps_3d:
+    name: Google Maps Platform (Photorealistic 3D Tiles, satellite, Street View)
+    publisher: Google
+    url: https://developers.google.com/maps/documentation/tile/policies
+    access: none
+    licence: Google Maps Platform Terms of Service
+    redistribution: prohibited
+    attribution: "Google"
+    layers: []
+    notes: >
+      The terms forbid pre-fetching, caching, scraping, tracing features from imagery and building 3D models
+      from the content. It may only be used as a live visual basemap in a viewer, never as a pipeline input.
+    verified: 2026-12-09
