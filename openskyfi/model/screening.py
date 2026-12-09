@@ -1,6 +1,6 @@
 """Uncalibrated research screening. No operational approval."""
 from math import isfinite, log10
-from . import __version__
+from .. import __version__
 
 WEIGHTS = {"geometry": .20, "noise": .18, "weather": .13, "mobility": .18,
            "environment": .12, "energy": .09, "economics": .10}

@@ -12,3 +12,15 @@ outputs/
 *.tif
 *.gpkg
 *.parquet
+# atlas data and outputs (never committed: licences, size)
+data/
+demo_data/
+demo_runs/
+runs/
+pkg/
+hf_dataset/
+*.duckdb
+logs/
+.ruff_cache/
+build/
+dist/

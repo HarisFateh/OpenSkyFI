@@ -11,5 +11,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install '.[dev]'
+      - run: ruff check openskyfi tests
       - run: python -m pytest -q
       - run: openskyfi score examples/synthetic_scenarios.json outputs/demo.json
+      - name: Vertiport Atlas demo (synthetic city, no downloads)
+        run: openskyfi demo --data outputs/demo_data --out outputs/demo_runs --profiles passenger_air_taxi --no-mc

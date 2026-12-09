@@ -1,0 +1,107 @@
+# Reference aircraft classes. Values are representative PLACEHOLDERS for screening, not OEM data.
+# Replace with manufacturer data under NDA or certified values when available, and run the
+# sensitivity analysis (`openskyfi score --mc`) to see how much the ranking depends on them.
+#
+# Noise calibration note (vectored-thrust class): NASA flight tests of the Joby prototype reported
+# about 45.2 dBA at 500 m in wing-borne cruise and about 65 dBA at 100 m from the take-off/landing path.
+# Back-calculated with spherical spreading (Lp = Lw - 20 log10 r - 11) this gives LwA of roughly
+# 110 dB (cruise) and 116 dB (take-off). Multicopter values are assumptions of the same order.
+# Helicopter reference values are included only for comparison runs.
+
+aircraft:
+  vectored_thrust_4pax:
+    label: "Vectored-thrust / tilt-rotor eVTOL, 1 pilot + 4 pax"
+    d_value_m: 15.0            # largest overall dimension with rotors turning
+    mtom_kg: 2400
+    seats_pax: 4
+    cruise_speed_kmh: 240
+    cruise_altitude_m: 450
+    vertical_segment_m: 30     # vertical climb/descent above the TLOF before transition
+    climb_rate_ms: 4.0
+    hover_power_kw: 500
+    cruise_power_kw: 150
+    lwa_hover_db: 116
+    lwa_transition_db: 114
+    lwa_cruise_db: 110
+    reserve_minutes: 20
+    range_km: 150
+    max_design_pads: 4         # pads actually planned (noise, capex, power), even if more would fit
+    capex_scale: 1.0
+
+  multicopter_2seat:
+    label: "Multicopter eVTOL, 2 seats (lift-only)"
+    d_value_m: 11.5
+    mtom_kg: 900
+    seats_pax: 1               # one pilot + one passenger, or two passengers if autonomous
+    cruise_speed_kmh: 100
+    cruise_altitude_m: 300
+    vertical_segment_m: 30
+    climb_rate_ms: 3.0
+    hover_power_kw: 150
+    cruise_power_kw: 100
+    lwa_hover_db: 113
+    lwa_transition_db: 112
+    lwa_cruise_db: 110
+    reserve_minutes: 15
+    range_km: 35
+    max_design_pads: 3
+    capex_scale: 0.8
+
+  cargo_drone_medium:
+    label: "Unmanned cargo multicopter, ~25 kg payload (specific category)"
+    d_value_m: 4.0
+    mtom_kg: 150
+    seats_pax: 0
+    payload_kg: 25
+    cruise_speed_kmh: 80
+    cruise_altitude_m: 100
+    vertical_segment_m: 20
+    climb_rate_ms: 3.0
+    hover_power_kw: 25
+    cruise_power_kw: 12
+    lwa_hover_db: 100
+    lwa_transition_db: 98
+    lwa_cruise_db: 95
+    reserve_minutes: 10
+    range_km: 40
+    max_design_pads: 6
+    capex_scale: 0.15          # drone pads + charging are far cheaper than passenger vertiports
+
+  light_helicopter_ref:
+    label: "Light twin helicopter (comparison only)"
+    d_value_m: 13.0
+    mtom_kg: 2900
+    seats_pax: 6
+    cruise_speed_kmh: 250
+    cruise_altitude_m: 450
+    vertical_segment_m: 15
+    climb_rate_ms: 5.0
+    hover_power_kw: 600
+    cruise_power_kw: 450
+    lwa_hover_db: 138
+    lwa_transition_db: 137
+    lwa_cruise_db: 135
+    reserve_minutes: 20
+    range_km: 600
+    max_design_pads: 2
+    capex_scale: 1.0
+
+# Vertiport geometry screening rules, simplified from EASA PTS-VPT-DSN (March 2022, non-binding)
+# and heliport practice (CS-HPT-DSN). They are for screening only, not for design approval.
+geometry:
+  fato_factor_d: 1.5          # FATO minimum dimension = 1.5 D
+  safety_area_factor_d: 0.25  # safety area extends 0.25 D beyond the FATO ...
+  safety_area_min_m: 3.0      # ... but at least 3 m
+  stand_factor_d: 1.2         # parking stand diameter ~ 1.2 D
+  taxi_margin_factor: 0.5     # extra area per stand for ground taxi / walkways (fraction of stand area)
+  min_pads_vertiport: 2       # >= 2 TLOFs -> "vertiport", 1 -> "vertistop"
+
+# Obstacle-free volume / approach surface screening (vector approximation).
+ofv:
+  mode: vertical              # vertical: surface starts at the top of the vertical segment; standard: at pad level
+  bearing_step_deg: 15
+  surface_slope: 0.125        # 12.5 % climb surface (cf. heliport slope category C); conservative screening
+  divergence: 0.15            # lateral divergence each side
+  surface_length_m: 1200
+  min_separation_deg: 150     # need two clear paths at least this far apart
+  inner_clear_radius_factor: 0.5   # obstacles taller than the pad within (FATO/2 + safety area) fail

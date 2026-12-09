@@ -1,0 +1,92 @@
+# Criteria tree for the multi-criteria feasibility model.
+#
+# Each indicator is mapped to a 0..1 score with fixed reference ranges ("ref"), so scores are comparable
+# across cities (no per-city min-max rescaling). direction: benefit (higher is better) or cost.
+# sigma = relative 1-sigma uncertainty used in the Monte Carlo analysis (0.2 = +/-20 %).
+# Missing indicators get a neutral 0.5 and lower the data-completeness value of the site.
+
+pillars:
+  T: {name: Technical & physical, description: "Space, structure, roof, obstacle environment, power"}
+  R: {name: Airspace & regulatory, description: "Airspace structure, heritage and nature protection"}
+  E: {name: Environmental, description: "Noise exposure, annoyance, ambient masking, CO2"}
+  D: {name: Demand & accessibility, description: "Catchment, intermodality, time savings, congestion"}
+  O: {name: Operational & weather, description: "Nordic weather availability, wind alignment, ground risk"}
+  S: {name: Social & equity, description: "Distribution of benefits and burdens, sensitive receivers, public value"}
+  C: {name: Economic, description: "Capital cost, land/ownership, revenue potential"}
+
+indicators:
+  # ---- T
+  fit_margin_m:            {pillar: T, unit: m, direction: benefit, ref: [0, 40], sigma: 0.05}
+  pad_capacity:            {pillar: T, unit: pads, direction: benefit, ref: [1, 6], sigma: 0.10}
+  roof_flatness:           {pillar: T, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.15}
+  structural_suitability:  {pillar: T, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.25}
+  ofv_score:               {pillar: T, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.10}   # mean clear fraction, vertical + standard OFV
+  height_suitability:      {pillar: T, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.10}
+  grid_distance_m:         {pillar: T, unit: m, direction: cost, ref: [0, 3000], sigma: 0.20}
+  # ---- R
+  airspace_complexity:     {pillar: R, unit: "0-1", direction: cost, ref: [0, 1], sigma: 0.10}
+  heritage_distance_m:     {pillar: R, unit: m, direction: benefit, ref: [0, 500], sigma: 0.05}
+  nature_distance_m:       {pillar: R, unit: m, direction: benefit, ref: [0, 1000], sigma: 0.05}
+  tall_obstacles_1km:      {pillar: R, unit: count, direction: cost, ref: [0, 20], sigma: 0.10}
+  # ---- E
+  pop_lden45:              {pillar: E, unit: persons, direction: cost, ref: [0, 5000], sigma: 0.30}
+  highly_annoyed:          {pillar: E, unit: persons, direction: cost, ref: [0, 400], sigma: 0.40}
+  pop_n60_ge10:            {pillar: E, unit: persons, direction: cost, ref: [0, 8000], sigma: 0.30}
+  ambient_lden_db:         {pillar: E, unit: dB, direction: benefit, ref: [45, 70], sigma: 0.05}
+  co2_delta_g_paxkm:       {pillar: E, unit: g/pkm, direction: cost, ref: [-150, 150], sigma: 0.30}
+  # ---- D
+  catchment_pop_1km:       {pillar: D, unit: persons, direction: benefit, ref: [0, 30000], sigma: 0.05}
+  catchment_jobs_1km:      {pillar: D, unit: jobs, direction: benefit, ref: [0, 50000], sigma: 0.10}
+  transit_access:          {pillar: D, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.05}
+  time_saving_min:         {pillar: D, unit: min, direction: benefit, ref: [0, 30], sigma: 0.25}
+  daily_trips:             {pillar: D, unit: trips/day, direction: benefit, ref: [0, 60], sigma: 0.50}
+  congestion_index:        {pillar: D, unit: ratio, direction: benefit, ref: [1.0, 2.0], sigma: 0.15}
+  # ---- O
+  weather_availability:    {pillar: O, unit: "0-1", direction: benefit, ref: [0.75, 1.0], sigma: 0.05}
+  wind_alignment:          {pillar: O, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.10}
+  ground_risk_density:     {pillar: O, unit: persons/km2, direction: cost, ref: [0, 15000], sigma: 0.15}
+  # ---- S
+  equity_ratio:            {pillar: S, unit: ratio, direction: benefit, ref: [0.6, 1.2], sigma: 0.15}
+  sensitive_receptors:     {pillar: S, unit: count, direction: cost, ref: [0, 15], sigma: 0.10}
+  public_service_value:    {pillar: S, unit: "0-1", direction: benefit, ref: [0, 1], sigma: 0.10}
+  residential_overflight:  {pillar: S, unit: "0-1", direction: cost, ref: [0, 1], sigma: 0.15}
+  # ---- C
+  capex_meur:              {pillar: C, unit: MEUR, direction: cost, ref: [1, 25], sigma: 0.35}
+  public_land:             {pillar: C, unit: "0/1", direction: benefit, ref: [0, 1], sigma: 0.0}
+  revenue_potential_meur:  {pillar: C, unit: MEUR/yr, direction: benefit, ref: [0, 2], sigma: 0.50}
+
+# Use-case profiles: pillar weights (normalised automatically) and optional indicator weight overrides
+# (default weight 1 inside a pillar). "veto" caps the total score when any pillar falls below the floor.
+profiles:
+  passenger_air_taxi:
+    aircraft: vectored_thrust_4pax
+    pillar_weights: {T: 0.18, R: 0.12, E: 0.18, D: 0.20, O: 0.10, S: 0.12, C: 0.10}
+    indicator_weights: {daily_trips: 2.0, time_saving_min: 1.5, highly_annoyed: 1.5}
+    veto_floor: 0.20
+  airport_shuttle:
+    aircraft: vectored_thrust_4pax
+    pillar_weights: {T: 0.18, R: 0.10, E: 0.15, D: 0.25, O: 0.10, S: 0.10, C: 0.12}
+    indicator_weights: {time_saving_min: 2.5, transit_access: 1.5}
+    veto_floor: 0.20
+  medical_logistics:
+    aircraft: multicopter_2seat
+    pillar_weights: {T: 0.20, R: 0.12, E: 0.12, D: 0.10, O: 0.16, S: 0.20, C: 0.10}
+    indicator_weights: {public_service_value: 3.0, weather_availability: 1.5}
+    veto_floor: 0.15
+  cargo_drone_hub:
+    aircraft: cargo_drone_medium
+    pillar_weights: {T: 0.20, R: 0.18, E: 0.15, D: 0.12, O: 0.15, S: 0.10, C: 0.10}
+    indicator_weights: {ground_risk_density: 2.0, residential_overflight: 1.5}
+    veto_floor: 0.15
+
+classes:          # thresholds on the 0-100 total score for sites that pass the hard gates
+  A: 70
+  B: 58
+  C: 46
+  D: 0
+
+monte_carlo:
+  n_draws: 500
+  weight_concentration: 60     # Dirichlet concentration around the profile weights (higher = tighter)
+  top_k: 10
+  seed: 42

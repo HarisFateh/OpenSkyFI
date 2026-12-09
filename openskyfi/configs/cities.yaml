@@ -1,0 +1,102 @@
+# Study areas. bbox = [lon_min, lat_min, lon_max, lat_max] (WGS84) of the urban core used for screening.
+# The exact analysis polygon is the municipality boundary (Statistics Finland) clipped to this bbox.
+# Coordinates of airports and anchors are approximate and must be verified against AIP Finland AD 2
+# before any operational use.
+
+cities:
+  helsinki:
+    name: Helsinki
+    municipality_code: "091"
+    bbox: [24.78, 60.13, 25.27, 60.30]
+    region: uusimaa
+    airports: {EFHK: [60.3172, 24.9633]}
+    anchors:
+      cbd_rail_station: [60.1719, 24.9414]
+      meilahti_hospital: [60.1906, 24.9077]
+    sources_extra: [hel_3d_citygml, hel_noise, hel_servicemap, hsl_gtfs, dgl_ttm2023]
+
+  espoo:
+    name: Espoo
+    municipality_code: "049"
+    bbox: [24.50, 60.10, 24.85, 60.30]
+    region: uusimaa
+    airports: {EFHK: [60.3172, 24.9633]}
+    anchors:
+      keilaniemi_otaniemi: [60.1780, 24.8280]
+      espoo_centre: [60.2055, 24.6559]
+    sources_extra: [espoo_3d, hel_servicemap, hsl_gtfs, dgl_ttm2023]
+
+  vantaa:
+    name: Vantaa
+    municipality_code: "092"
+    bbox: [24.75, 60.24, 25.20, 60.37]
+    region: uusimaa
+    airports: {EFHK: [60.3172, 24.9633]}
+    anchors:
+      aviapolis: [60.2930, 24.9590]
+      tikkurila: [60.2925, 25.0440]
+    sources_extra: [hel_servicemap, hsl_gtfs, dgl_ttm2023]
+
+  tampere:
+    name: Tampere
+    municipality_code: "837"
+    bbox: [23.55, 61.40, 24.00, 61.56]
+    region: pirkanmaa
+    airports: {EFTP: [61.4141, 23.6044]}
+    anchors:
+      rail_station: [61.4986, 23.7730]
+      tays_hospital: [61.5063, 23.8150]
+    sources_extra: [finap_gtfs]
+
+  turku:
+    name: Turku
+    municipality_code: "853"
+    bbox: [22.10, 60.38, 22.45, 60.56]
+    region: varsinais-suomi
+    airports: {EFTU: [60.5141, 22.2628]}
+    anchors:
+      centre: [60.4518, 22.2666]
+      tyks_hospital: [60.4495, 22.2930]
+    sources_extra: [finap_gtfs]
+
+  oulu:
+    name: Oulu
+    municipality_code: "564"
+    bbox: [25.30, 64.95, 25.75, 65.10]
+    region: pohjois-pohjanmaa
+    airports: {EFOU: [64.9301, 25.3546]}
+    anchors:
+      centre: [65.0121, 25.4651]
+      oys_hospital: [65.0080, 25.5180]
+    sources_extra: [finap_gtfs]
+
+  jyvaskyla:
+    name: Jyväskylä
+    municipality_code: "179"
+    bbox: [25.60, 62.18, 25.85, 62.30]
+    region: keski-suomi
+    airports: {EFJY: [62.3995, 25.6783]}
+    anchors:
+      centre: [62.2415, 25.7482]
+    sources_extra: [finap_gtfs]
+
+  kuopio:
+    name: Kuopio
+    municipality_code: "297"
+    bbox: [27.55, 62.83, 27.80, 62.95]
+    region: pohjois-savo
+    airports: {EFKU: [63.0071, 27.7978]}
+    anchors:
+      centre: [62.8924, 27.6770]
+      kys_hospital: [62.8960, 27.6480]
+    sources_extra: [finap_gtfs]
+
+  lahti:
+    name: Lahti
+    municipality_code: "398"
+    bbox: [25.55, 60.93, 25.75, 61.03]
+    region: paijat-hame
+    airports: {}
+    anchors:
+      travel_centre: [60.9770, 25.6580]
+    sources_extra: [finap_gtfs]

@@ -1,0 +1,98 @@
+# Raw -> standard layer mappings. Paths are relative to <data_dir>/<city>/.
+# Attribute names marked "verify" are best knowledge as of Dec 2026: confirm them with
+# `openskyfi inspect <file>` after the first download and adjust here (no code changes needed).
+
+layers:
+  buildings:
+    - source: hel_3d_citygml          # measured LoD2 heights: best quality where available
+      cities: [helsinki]
+      path: raw/hel_3d_citygml/buildings.gpkg     # convert the CityGML first (ogr2ogr / citygml-tools)
+      priority: 1
+      columns:
+        building_id: gml_id
+        height_m: measuredHeight                  # verify
+        use_class: {const: other}
+    - source: mml_topo_ogc
+      path: raw/mml_topo_ogc/rakennus.geojson
+      priority: 2
+      columns:
+        building_id: mtk_id                       # verify (feature id attribute)
+        floors: kerrosluku                        # verify
+        height_m: "kerrosluku.fillna(2) * 3.2 + 1.0"
+        use_class:                                # verify codes of 'kayttotarkoitus'
+          map_from: kayttotarkoitus
+          values: {"1": residential, "2": commercial, "3": residential, "4": industrial, "5": public, "6": other}
+          default: other
+
+  population:
+    - source: statfi_pop_1km
+      path: raw/statfi_pop_1km/population_1km.geojson
+      priority: 2
+      columns:
+        cell_id: grd_id                           # verify
+        pop: vaesto                               # verify
+    - source: statfi_grid_db_250m                 # licensed (internal use only) - preferred when available
+      path: raw/statfi_grid_db_250m/ruutu_250m.gpkg
+      priority: 1
+      columns:
+        cell_id: grd_id
+        pop: he_vakiy
+        jobs: tp_tyopy
+        income_median: hr_mtu
+
+  obstacles:
+    - source: ais_obstacles
+      path: raw/ais_obstacles/obstacles.csv
+      processor: obstacles_csv
+      sep: ";"
+      lat_col: LAT                                # verify column names of the AIS CSV
+      lon_col: LON
+      height_col: HGT_AGL
+      height_unit: ft
+      id_col: ID
+
+  protected_nature:
+    - source: syke_protected_areas
+      path: raw/syke_protected_areas/protected.geojson
+      columns: {kind: {const: natura2000}}
+
+  heritage:
+    - source: museovirasto_protected
+      path: raw/museovirasto_protected/heritage_rky.geojson
+      columns: {kind: {const: RKY}}
+
+  ambient_noise:
+    - source: hel_noise
+      cities: [helsinki]
+      path: raw/hel_noise/noise_road_lden.geojson
+      columns: {lden_db: db_lo, source: {const: road}}
+
+  transit_stops:
+    - source: hsl_gtfs
+      cities: [helsinki, espoo, vantaa]
+      path: raw/hsl_gtfs/gtfs.zip
+      processor: gtfs
+    - source: finap_gtfs
+      path: raw/finap_gtfs/gtfs.zip
+      processor: gtfs
+
+  weather:
+    - source: fmi_open_data
+      path: raw/fmi_open_data/station_climatology.csv
+      processor: fmi_climatology
+      clip: false                                 # keep nearby stations outside the bbox
+
+  traffic:
+    - source: digitraffic_tms
+      path: raw/digitraffic_tms/stations.geojson
+      processor: tms
+      clip: false
+
+  # Helsinki footprints from the fail-closed pilot (`openskyfi pilot-helsinki --output-dir
+  # data/helsinki/raw/hel_buildings_wfs`). Enable after checking the attribute names in buildings.geojson
+  # (`openskyfi inspect ...`) and the layer terms (source class is 'internal' until reviewed).
+  # buildings (append to the list above):
+  #   - source: hel_buildings_wfs
+  #     path: raw/hel_buildings_wfs/buildings.geojson
+  #     priority: 2
+  #     columns: {building_id: "<id attribute>", height_m: "<floors attribute> * 3.2 + 1.0"}

@@ -1,15 +1,57 @@
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
 [project]
 name = "openskyfi"
-version = "0.2.0.dev0"
-description = "Finnish urban aviation infrastructure research"
+version = "0.3.0.dev0"
+description = "Finnish urban aviation infrastructure research: vertiport feasibility model and database (OpenSkyFI Vertiport Atlas)"
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["shapely>=2.0", "pyproj>=3.5", "requests>=2.31"]
+license = { text = "MIT" }
+authors = [{ name = "Muhammad Haris" }]
+keywords = ["urban air mobility", "UAM", "eVTOL", "vertiport", "site selection", "MCDA", "GIS", "Finland", "noise", "open data"]
+dependencies = [
+  "shapely>=2.0",
+  "pyproj>=3.5",
+  "requests>=2.31",
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "geopandas>=0.14",
+  "pyogrio>=0.7",
+  "pyarrow>=14",
+  "h3>=4.0",
+  "duckdb>=0.10",
+  "pyyaml>=6.0",
+  "typer>=0.9",
+  "scipy>=1.10",
+]
+
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+optim = ["pulp>=2.7", "highspy>=1.7"]
+raster = ["rasterio>=1.3"]
+hf = ["huggingface_hub>=0.20", "datasets>=2.16"]
+postgis = ["sqlalchemy>=2.0", "geoalchemy2>=0.14", "psycopg[binary]>=3.1"]
+dev = ["pytest>=7", "ruff>=0.4", "pulp>=2.7", "highspy>=1.7"]
+
 [project.scripts]
 openskyfi = "openskyfi.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["openskyfi*"]
+
+[tool.setuptools.package-data]
+openskyfi = ["configs/*.yaml", "ingest/*.yaml", "templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+# pilot modules keep their original compact style
+extend-exclude = ["openskyfi/pilot_cli.py", "openskyfi/geometry.py", "openskyfi/ingest/helsinki_wfs.py",
+                  "openskyfi/model/screening.py", "tests/test_core.py", "tests/test_ingest.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E731", "E501"]

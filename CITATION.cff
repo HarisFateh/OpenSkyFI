@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite it as below."
+title: "OpenSkyFI: open feasibility model and database for urban air mobility vertiports in Finland (Vertiport Atlas)"
+authors:
+  - family-names: Haris
+    given-names: Muhammad
+version: 0.3.0.dev0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/HarisFateh/OpenSkyFI"
+keywords:
+  - urban air mobility
+  - eVTOL
+  - vertiport
+  - site selection
+  - multi-criteria decision analysis
+  - noise
+  - Finland

@@ -1,67 +1,200 @@
-import argparse,json
+"""Command-line interface: ``openskyfi --help``."""
+
+from __future__ import annotations
+
+import json
 from pathlib import Path
-from .ingest import download_helsinki, acquire_tiles, write_json
-from .geometry import footprint_metrics
-from .model import assess
+from typing import List, Optional
 
-def footprint_rows(data, crs, source_id):
-    rows=[]
-    seen=set()
-    for f in data["features"]:
-        fid=f.get("id")
-        if fid is None or str(fid) in seen:
-            raise ValueError("missing or duplicate source feature ID")
-        seen.add(str(fid))
-        row={"candidate_id":str(fid),"source_id":source_id,"candidate_type":"building_footprint_proxy"}
-        try:
-            row.update(footprint_metrics(f["geometry"],crs))
-            row["geometry_status"]="computed"
-        except (ValueError,TypeError,KeyError,AttributeError) as e:
-            row["geometry_status"]="invalid"
-            row["geometry_error"]=str(e)
-        rows.append(row)
-    return rows
+import typer
 
-def main():
-    p=argparse.ArgumentParser(description="OpenSkyFI research prototype")
-    sub=p.add_subparsers(dest="cmd",required=True)
-    for cmd in ("fetch-helsinki","pilot-helsinki"):
-        a=sub.add_parser(cmd)
-        a.add_argument("--bbox",nargs=4,type=float,required=True)
-        a.add_argument("--limit",type=int,default=500)
-        if cmd=="fetch-helsinki":
-            a.add_argument("--output",required=True)
-        else:
-            a.add_argument("--output-dir",required=True)
-            a.add_argument("--max-depth",type=int,default=3)
-            a.add_argument("--max-requests",type=int,default=85)
-    a=sub.add_parser("footprints")
-    a.add_argument("input");a.add_argument("output");a.add_argument("--crs",required=True);a.add_argument("--source-id",required=True)
-    a=sub.add_parser("score");a.add_argument("input");a.add_argument("output")
-    args=p.parse_args()
-    if args.cmd=="fetch-helsinki":
-        print(json.dumps(download_helsinki(args.bbox,args.output,args.limit),indent=2));return
-    if args.cmd=="pilot-helsinki":
-        directory=Path(args.output_dir)
-        if directory.exists() and any(directory.iterdir()):
-            p.error("pilot output directory must be new or empty")
-        report=acquire_tiles(args.bbox,directory,args.limit,args.max_depth,args.max_requests)
-        if not report["complete_within_requested_scope"]:
-            p.exit(2,"Acquisition incomplete; inspect acquisition_report.json\n")
-        rows=footprint_rows(json.loads((directory/"buildings.geojson").read_text()),"EPSG:4326","helsinki-pilot")
-        write_json(directory/"footprint_metrics.json",rows)
-        summary={"building_count":len(rows),"valid_geometry_count":sum(r["geometry_status"]=="computed" for r in rows),
-                 "invalid_geometry_count":sum(r["geometry_status"]!="computed" for r in rows),
-                 "request_count":report["request_count"],"roof_geometry_available":False,"operational_approval":False}
-        write_json(directory/"summary.json",summary)
-        print(json.dumps(summary,indent=2));return
-    data=json.loads(Path(args.input).read_text())
-    if args.cmd=="footprints":
-        rows=footprint_rows(data,args.crs,args.source_id)
-    else:
-        rows=[{"candidate_id":r["candidate_id"],"scenario_id":r["scenario_id"],"data_origin":r["data_origin"],**assess(r["features"],r["gates"])} for r in data]
-    write_json(args.output,rows)
-    print(f"{len(rows)} records -> {args.output}")
+LEGACY_COMMANDS = ("fetch-helsinki", "pilot-helsinki", "footprints", "score")
 
-if __name__=="__main__":
+app = typer.Typer(
+    add_completion=False,
+    help="OpenSkyFI - urban aviation / vertiport feasibility research platform. "
+    "Pilot commands (argparse): fetch-helsinki, pilot-helsinki, footprints, score.",
+)
+
+
+def _params(items: list[str] | None) -> dict:
+    out = {}
+    for it in items or []:
+        k, _, v = it.partition("=")
+        out[k] = v
+    return out
+
+
+@app.command()
+def catalog(markdown: bool = typer.Option(False, help="Print a Markdown table")):
+    """List data sources with licence and redistribution class."""
+    from .catalog import Catalog
+
+    cat = Catalog()
+    if markdown:
+        typer.echo(cat.to_markdown())
+        return
+    for s in cat:
+        typer.echo(f"{s.id:26s} {s.redistribution.value:12s} {s.licence}")
+
+
+@app.command()
+def fetch(
+    source: str,
+    city: str,
+    data: Path = typer.Option(Path("data")),
+    param: Optional[List[str]] = typer.Option(None, help="key=value passed to the fetcher"),
+):
+    """Download raw data for SOURCE (see `catalog`) and CITY into DATA/<city>/raw/."""
+    from .config import load_config
+    from .ingest.fetchers import run_fetch
+
+    cfg = load_config()
+    paths = run_fetch(source, data, city, cfg.city(city), **_params(param))
+    for p in paths:
+        typer.echo(f"wrote {p}")
+
+
+@app.command()
+def inspect(path: Path, n: int = 3):
+    """Show columns and a few rows of a raw geospatial file (to fill in layer_mappings.yaml)."""
+    import geopandas as gpd
+
+    g = gpd.read_file(path, rows=n)
+    typer.echo(f"CRS: {g.crs}\nColumns: {list(g.columns)}")
+    typer.echo(g.drop(columns="geometry", errors="ignore").head(n).to_string())
+
+
+@app.command()
+def normalise(
+    city: str,
+    data: Path = typer.Option(Path("data")),
+    mappings: Optional[Path] = None,
+    only: Optional[List[str]] = typer.Option(None),
+):
+    """Turn raw files into standard layers (DATA/<city>/std/*.parquet)."""
+    from .ingest.normalise import normalise_city
+
+    rep = normalise_city(data, city, mappings, only)
+    typer.echo(json.dumps(rep, indent=2))
+
+
+@app.command()
+def roofs(
+    city: str,
+    dsm: Path,
+    data: Path = typer.Option(Path("data")),
+    source: str = typer.Option("mml_laser_05p", help="Source id of the DSM (for lineage/licence)"),
+):
+    """Add roof slope / roughness / clutter / flatness from a DSM GeoTIFF to the buildings layer."""
+    from .features.roofs import add_roof_flatness_from_geotiff
+    from .layers import LayerStore
+
+    store = LayerStore(data, city)
+    b = store.read("buildings")
+    srcs = set(b.attrs.get("sources", set())) | {source}
+    b = add_roof_flatness_from_geotiff(b, str(dsm))
+    store.write("buildings", b, srcs)
+    typer.echo(f"roof_flatness added to {b['roof_flatness'].notna().sum()} of {len(b)} buildings")
+
+
+@app.command()
+def run(
+    city: str,
+    data: Path = typer.Option(Path("data")),
+    out: Path = typer.Option(Path("runs")),
+    profile: str = "passenger_air_taxi",
+    mc: bool = typer.Option(True, help="Monte Carlo robustness"),
+    k: int = typer.Option(6, help="Network size"),
+    config_dir: Optional[Path] = None,
+    ttm: Optional[Path] = typer.Option(None, help="Travel-time matrix (csv.zst/parquet) for ground times"),
+    ttm_grid: Optional[Path] = typer.Option(None, help="Grid GeoPackage of the travel-time matrix"),
+    ttm_column: str = "car_r",
+    report: bool = True,
+):
+    """Run the feasibility model for CITY with use-case PROFILE."""
+    from .config import load_config
+    from .pipeline import run_city, write_run
+
+    gfn = None
+    if ttm and ttm_grid:
+        from .ingest.ttm import make_ttm_ground_time_fn
+
+        gfn = make_ttm_ground_time_fn(ttm, ttm_grid, ttm_column)
+    res = run_city(
+        city, data, profile, load_config(config_dir), monte_carlo=mc, network_k=k, ground_time_fn=gfn
+    )
+    rd = write_run(res, out)
+    typer.echo(f"results in {rd}")
+    if report:
+        from .report import build_report
+
+        typer.echo(f"report: {build_report(rd)}")
+
+
+@app.command()
+def demo(
+    data: Path = typer.Option(Path("demo_data")),
+    out: Path = typer.Option(Path("demo_runs")),
+    profiles: str = "passenger_air_taxi,medical_logistics",
+    mc: bool = True,
+):
+    """Build the synthetic city and run the whole pipeline (no downloads needed)."""
+    from .pipeline import run_city, write_run
+    from .report import build_report
+    from .synthetic import build_synthetic_city
+
+    build_synthetic_city(data)
+    for p in profiles.split(","):
+        res = run_city("synthetica", data, p.strip(), monte_carlo=mc)
+        rd = write_run(res, out)
+        typer.echo(f"{p}: {rd} | report {build_report(rd)}")
+
+
+@app.command()
+def report(run_dir: Path):
+    """(Re)build the HTML report of a run directory."""
+    from .report import build_report
+
+    typer.echo(build_report(run_dir))
+
+
+@app.command()
+def export(runs: Path, out: Path, channel: str = typer.Option("public", help="public|commercial|internal")):
+    """Licence-checked export of all runs under RUNS into a distributable package."""
+    from .export import export_package
+
+    p = export_package(runs, out, channel)
+    typer.echo(f"package: {p}")
+
+
+@app.command("hf-prepare")
+def hf_prepare(package: Path, out: Path, repo_id: str = "HarisFateh/openskyfi-vertiport-atlas"):
+    """Prepare a Hugging Face dataset folder (README card + data) from an exported package."""
+    from .export import hf_dataset_folder
+
+    typer.echo(hf_dataset_folder(package, out, repo_id))
+
+
+@app.command("build-db")
+def build_db(runs: Path, db: Path = typer.Option(Path("openskyfi.duckdb"))):
+    """Load all runs into a DuckDB database for SQL analysis."""
+    from .export import build_duckdb
+
+    typer.echo(build_duckdb(runs, db))
+
+
+def main() -> None:
+    """Console entry point: route pilot commands to the original argparse CLI, everything else to Typer."""
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] in LEGACY_COMMANDS:
+        from .pilot_cli import main as pilot_main
+
+        pilot_main()
+        return
+    app()
+
+
+if __name__ == "__main__":  # pragma: no cover
     main()
