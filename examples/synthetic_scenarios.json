@@ -1,0 +1,5 @@
+[
+ {"candidate_id":"synthetic-a","scenario_id":"demo","data_origin":"synthetic","features":{"geometry":0.8,"noise":0.6,"weather":0.7,"mobility":0.8,"environment":0.7,"energy":0.7,"economics":0.5},"gates":{"airspace":"pass","planning":"pass","structure_or_ground":"pass","obstacle_assessment":"pass","emergency_access":"pass"}},
+ {"candidate_id":"synthetic-b","scenario_id":"demo","data_origin":"synthetic","features":{"geometry":0.8,"mobility":0.9},"gates":{}},
+ {"candidate_id":"synthetic-c","scenario_id":"demo","data_origin":"synthetic","features":{"geometry":0.9},"gates":{"planning":"fail"}}
+]

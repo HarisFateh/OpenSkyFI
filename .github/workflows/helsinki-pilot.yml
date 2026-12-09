@@ -1,0 +1,22 @@
+name: Helsinki data pilot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install .
+      - run: openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/pilot --limit 500 --max-depth 2 --max-requests 21
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: helsinki-pilot-summary
+          path: outputs/pilot/summary.json
+          retention-days: 7
