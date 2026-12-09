@@ -1,6 +1,10 @@
 name: Helsinki data pilot
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/helsinki-pilot.yml'
 permissions:
   contents: read
 jobs:
