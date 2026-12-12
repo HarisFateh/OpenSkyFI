@@ -1,0 +1,55 @@
+name: Build real Helsinki footprint dataset
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/build_helsinki_dataset.py', 'datasets/helsinki_footprints/**', '.github/workflows/helsinki-dataset.yml']
+  workflow_dispatch:
+    inputs:
+      repo_id:
+        description: 'Optional HF dataset owner/name; leave empty to build artifact only'
+        required: false
+        type: string
+      public_release:
+        description: 'Create new HF dataset publicly (existing visibility unchanged)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -q
+      - run: openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/helsinki-release-source --limit 500 --max-depth 2 --max-requests 21
+      - run: python scripts/build_helsinki_dataset.py --pilot-dir outputs/helsinki-release-source --out outputs/hf-helsinki
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openskyfi-helsinki-footprints-v0.1
+          path: outputs/hf-helsinki/
+          retention-days: 30
+      - name: Optional authorised Hugging Face publication
+        if: github.event_name == 'workflow_dispatch' && inputs.repo_id != ''
+        env:
+          HF_TOKEN: ${{ secrets.HF_HELSINKI_TOKEN }}
+          HF_REPO_ID: ${{ inputs.repo_id }}
+          HF_PUBLIC: ${{ inputs.public_release }}
+        run: |
+          pip install 'huggingface_hub>=0.28,<2'
+          python - <<'PY'
+          import os,re
+          from huggingface_hub import HfApi
+          token=os.environ.get("HF_TOKEN")
+          if not token: raise SystemExit("Set HF_HELSINKI_TOKEN repository secret first.")
+          repo=os.environ["HF_REPO_ID"]
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*",repo): raise SystemExit("Use owner/dataset-name format")
+          api=HfApi(token=token)
+          api.create_repo(repo_id=repo,repo_type="dataset",private=os.environ["HF_PUBLIC"]!="true",exist_ok=True)
+          api.upload_folder(repo_id=repo,repo_type="dataset",folder_path="outputs/hf-helsinki",allow_patterns=["README.md","footprints.jsonl","manifest.json"],commit_message="Publish bounded Helsinki footprint metrics with CC BY 4.0 attribution")
+          print("Published real footprint dataset:",repo)
+          PY
