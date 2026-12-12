@@ -1,0 +1,14 @@
+{
+  "data_origin": "real_aggregate_qa",
+  "provider": "City of Helsinki",
+  "dataset": "building footprints WFS",
+  "processed_date": "2026-12-09",
+  "building_count": 405,
+  "valid_geometry_count": 404,
+  "invalid_geometry_count": 1,
+  "request_count": 1,
+  "roof_geometry_available": false,
+  "operational_approval": false,
+  "source_run": "https://github.com/HarisFateh/OpenSkyFI/actions/runs/48364599866",
+  "limitations": "Bounded acquisition pilot; not a citywide inventory or a site assessment."
+}

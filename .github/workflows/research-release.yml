@@ -1,0 +1,28 @@
+name: Research release checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -q
+      - run: node --check docs/app.mjs && node tests/test_web_model.mjs
+      - run: python scripts/build_synthetic_dataset.py --out outputs/hf-synthetic
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openskyfi-synthetic-screening-v0.1
+          path: outputs/hf-synthetic/
+          retention-days: 30

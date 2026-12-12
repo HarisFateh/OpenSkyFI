@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {assess,DEFAULT_WEIGHTS,GATES} from "../docs/model.mjs";
+const passed=Object.fromEntries(GATES.map(k=>[k,"pass"]));
+assert.equal(assess({},{}).score_upper_bound,100);
+assert.equal(assess({},{}).score,null);
+assert.equal(assess(Object.fromEntries(Object.keys(DEFAULT_WEIGHTS).map(k=>[k,.5])),passed).score,50);
+assert.equal(assess({geometry:.8},{}).score_lower_bound,16);
+assert.ok(Math.abs(assess({geometry:.8},{}).score_upper_bound-96)<1e-8);
+assert.equal(assess({geometry:1},{planning:"fail"}).status,"excluded_under_scenario");
+assert.throws(()=>assess({geometry:2},{}));
+assert.throws(()=>assess({}, {},Object.fromEntries(Object.keys(DEFAULT_WEIGHTS).map(k=>[k,0]))));
+console.log("Web screening regression tests passed");

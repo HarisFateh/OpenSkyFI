@@ -1,0 +1,219 @@
+[
+  {
+    "id": "hel_foot",
+    "provider": "Helsinki",
+    "dataset": "Building footprints",
+    "url": "https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-rakennukset",
+    "status": "adapter implemented; live verification pending"
+  },
+  {
+    "id": "hel_3d",
+    "provider": "Helsinki",
+    "dataset": "City model",
+    "url": "https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d",
+    "status": "catalogue only"
+  },
+  {
+    "id": "hel_planning",
+    "provider": "Helsinki",
+    "dataset": "Zoning",
+    "url": "https://avoindata.suomi.fi/data/en_GB/apiset/helsingin-kaupungin-wfs-palvelu",
+    "status": "catalogue only"
+  },
+  {
+    "id": "nls_3d",
+    "provider": "NLS",
+    "dataset": "Buildings 3D",
+    "url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/buildings-3d",
+    "status": "catalogue only"
+  },
+  {
+    "id": "nls_lidar05",
+    "provider": "NLS",
+    "dataset": "LiDAR 0.5p",
+    "url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-05-p",
+    "status": "catalogue only"
+  },
+  {
+    "id": "nls_lidar5",
+    "provider": "NLS",
+    "dataset": "LiDAR 5p",
+    "url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/topographic-data-and-how-acquire-it",
+    "status": "access and terms review"
+  },
+  {
+    "id": "nls_ortho",
+    "provider": "NLS",
+    "dataset": "Orthophotos",
+    "url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/orthophotos",
+    "status": "catalogue only"
+  },
+  {
+    "id": "nls_topo",
+    "provider": "NLS",
+    "dataset": "Topographic data",
+    "url": "https://www.maanmittauslaitos.fi/en/e-services/mapsite",
+    "status": "catalogue only"
+  },
+  {
+    "id": "espoo_3d",
+    "provider": "Espoo",
+    "dataset": "City model",
+    "url": "https://kartat.espoo.fi/3D/index_en.html",
+    "status": "catalogue only"
+  },
+  {
+    "id": "vantaa",
+    "provider": "Vantaa",
+    "dataset": "Open data",
+    "url": "https://www.vantaa.fi/en/city-and-decision-making/vantaa-information/statistics-and-research/open-data",
+    "status": "catalogue only"
+  },
+  {
+    "id": "turku",
+    "provider": "Turku",
+    "dataset": "City model",
+    "url": "https://www.turku.fi/tietoa-turusta/kartat-ja-paikkatieto",
+    "status": "catalogue only"
+  },
+  {
+    "id": "oulu",
+    "provider": "Oulu",
+    "dataset": "City model",
+    "url": "https://api.ouka.fi/3d/index_en.html",
+    "status": "catalogue only"
+  },
+  {
+    "id": "sentinel",
+    "provider": "Copernicus",
+    "dataset": "Sentinel imagery",
+    "url": "https://dataspace.copernicus.eu/",
+    "status": "catalogue only"
+  },
+  {
+    "id": "traffic_road",
+    "provider": "Fintraffic",
+    "dataset": "Road traffic",
+    "url": "https://www.digitraffic.fi/en/road-traffic/",
+    "status": "catalogue only"
+  },
+  {
+    "id": "roadnetwork",
+    "provider": "Fintraffic",
+    "dataset": "Road network",
+    "url": "https://tie.digitraffic.fi/roadnetwork/",
+    "status": "catalogue only"
+  },
+  {
+    "id": "rail",
+    "provider": "Fintraffic",
+    "dataset": "Rail",
+    "url": "https://www.digitraffic.fi/en/railway-traffic/",
+    "status": "catalogue only"
+  },
+  {
+    "id": "marine",
+    "provider": "Fintraffic",
+    "dataset": "Marine traffic",
+    "url": "https://www.digitraffic.fi/en/",
+    "status": "catalogue only"
+  },
+  {
+    "id": "transit",
+    "provider": "Fintraffic/HSL",
+    "dataset": "Digitransit",
+    "url": "https://digitransit.fi/en/",
+    "status": "key and terms review"
+  },
+  {
+    "id": "hsl",
+    "provider": "HSL",
+    "dataset": "Public transport",
+    "url": "https://www.hsl.fi/en/hsl/open-data",
+    "status": "catalogue only"
+  },
+  {
+    "id": "ttm",
+    "provider": "University of Helsinki",
+    "dataset": "Travel time matrices",
+    "url": "https://zenodo.org/records/11220980",
+    "status": "licence review"
+  },
+  {
+    "id": "population",
+    "provider": "Statistics Finland",
+    "dataset": "1km population",
+    "url": "https://stat.fi/en/services/statistical-data-services/geographic-data/population-grid-data-1-km",
+    "status": "catalogue only"
+  },
+  {
+    "id": "grid",
+    "provider": "Statistics Finland",
+    "dataset": "Grid Database",
+    "url": "https://stat.fi/en/services/statistical-data-services/geographic-data/grid-database",
+    "status": "ordered product"
+  },
+  {
+    "id": "hsy",
+    "provider": "HSY",
+    "dataset": "SeutuData",
+    "url": "https://www.hsy.fi/en/environmental-information/geographic-information/seutudata/",
+    "status": "layer terms review"
+  },
+  {
+    "id": "noise",
+    "provider": "SYKE",
+    "dataset": "Environmental noise maps",
+    "url": "https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets",
+    "status": "baseline not aircraft noise"
+  },
+  {
+    "id": "environment",
+    "provider": "SYKE",
+    "dataset": "Protected areas and floods",
+    "url": "https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets",
+    "status": "catalogue only"
+  },
+  {
+    "id": "fmi",
+    "provider": "FMI",
+    "dataset": "Weather and air quality",
+    "url": "https://en.ilmatieteenlaitos.fi/open-data",
+    "status": "catalogue only"
+  },
+  {
+    "id": "fingrid",
+    "provider": "Fingrid",
+    "dataset": "Electricity carbon intensity",
+    "url": "https://data.fingrid.fi/en/datasets/265",
+    "status": "key and terms review"
+  },
+  {
+    "id": "ais",
+    "provider": "Fintraffic AIS",
+    "dataset": "Aeronautical information",
+    "url": "https://www.ais.fi/en/aeronautical-information-products",
+    "status": "access and validity review"
+  },
+  {
+    "id": "uas",
+    "provider": "Traficom",
+    "dataset": "UAS zones",
+    "url": "https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa",
+    "status": "UAS only"
+  },
+  {
+    "id": "easa",
+    "provider": "EASA",
+    "dataset": "Vertiport guidance",
+    "url": "https://www.easa.europa.eu/en/document-library/general-publications/prototype-technical-design-specifications-vertiports",
+    "status": "engineering guidance"
+  },
+  {
+    "id": "easa_iam",
+    "provider": "EASA",
+    "dataset": "IAM framework",
+    "url": "https://www.easa.europa.eu/en/newsroom-and-events/news/easa-steps-regulatory-framework-innovative-air-mobility",
+    "status": "rule review"
+  }
+]
