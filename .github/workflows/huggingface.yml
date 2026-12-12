@@ -40,6 +40,6 @@ jobs:
               raise SystemExit("Use owner/dataset-name format")
           api = HfApi(token=token)
           api.create_repo(repo_id=repo, repo_type="dataset", private=os.environ["HF_PUBLIC"] != "true", exist_ok=True)
-          api.upload_folder(repo_id=repo, repo_type="dataset", folder_path="outputs/hf-synthetic", allow_patterns=["README.md","screening.jsonl","manifest.json"], commit_message="Publish reproducible synthetic screening benchmark v0.1")
+          api.upload_folder(repo_id=repo, repo_type="dataset", folder_path="outputs/hf-synthetic", allow_patterns=["README.md","screening.jsonl","manifest.json","LICENSE"], commit_message="Publish reproducible synthetic screening benchmark v0.1")
           print("Published synthetic benchmark:", repo)
           PY

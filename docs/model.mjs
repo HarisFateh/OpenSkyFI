@@ -10,5 +10,6 @@ export function assess(features,gates,weights=DEFAULT_WEIGHTS){
  let known=0,lo=0;for(const k of keys){if(features[k]!=null){known+=weights[k]/total;lo+=weights[k]/total*features[k];}}
  const missing=keys.filter(k=>features[k]==null),failed=GATES.filter(k=>gates[k]==="fail"),unresolved=GATES.filter(k=>(gates[k]??"unknown")==="unknown");
  const complete=known>=1-1e-8&&!failed.length&&!unresolved.length;
- return {status:failed.length?"excluded_under_scenario":complete?"screening_complete_not_approved":"requires_review",score:complete?lo*100:null,score_lower_bound:lo*100,score_upper_bound:Math.min(1,lo+1-known)*100,weighted_feature_coverage:known,missing_features:missing,failed_gates:failed,unresolved_gates:unresolved,operational_approval:false};
+ const round=(v,n)=>Number(v.toFixed(n));
+ return {status:failed.length?"excluded_under_scenario":complete?"screening_complete_not_approved":"requires_review",score:complete?round(lo*100,3):null,score_lower_bound:round(lo*100,3),score_upper_bound:round(Math.min(1,lo+1-known)*100,3),weighted_feature_coverage:round(known,6),missing_features:missing,failed_gates:failed,unresolved_gates:unresolved,operational_approval:false};
 }

@@ -19,8 +19,8 @@ jobs:
           node-version: '22'
       - run: pip install '.[dev]'
       - run: python -m pytest -q
-      - run: node --check docs/app.mjs && node tests/test_web_model.mjs
       - run: python scripts/build_synthetic_dataset.py --out outputs/hf-synthetic
+      - run: node --check docs/app.mjs && node tests/test_web_model.mjs outputs/hf-synthetic/screening.jsonl
       - uses: actions/upload-artifact@v4
         with:
           name: openskyfi-synthetic-screening-v0.1

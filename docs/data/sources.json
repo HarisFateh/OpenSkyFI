@@ -4,7 +4,7 @@
     "provider": "Helsinki",
     "dataset": "Building footprints",
     "url": "https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-rakennukset",
-    "status": "adapter implemented; live verification pending"
+    "status": "bounded live pilot passed; rights review pending"
   },
   {
     "id": "hel_3d",

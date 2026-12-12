@@ -37,6 +37,8 @@ def build(out, count=1024, seed=SEED):
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     card=Path(__file__).resolve().parents[1]/"datasets"/"synthetic"/"README.md"
     (out/"README.md").write_text(card.read_text(encoding="utf-8"),encoding="utf-8")
+    license_file=Path(__file__).resolve().parents[1]/"LICENSE"
+    (out/"LICENSE").write_bytes(license_file.read_bytes())
     return manifest
 
 if __name__=="__main__":

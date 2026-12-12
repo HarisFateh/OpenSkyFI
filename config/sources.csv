@@ -1,5 +1,5 @@
 source_id,provider,dataset,catalogue_url,access_status
-hel_foot,Helsinki,Building footprints,https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-rakennukset,adapter implemented; live verification pending
+hel_foot,Helsinki,Building footprints,https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-rakennukset,bounded live pilot passed; rights review pending
 hel_3d,Helsinki,City model,https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d,catalogue only
 hel_planning,Helsinki,Zoning,https://avoindata.suomi.fi/data/en_GB/apiset/helsingin-kaupungin-wfs-palvelu,catalogue only
 nls_3d,NLS,Buildings 3D,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/buildings-3d,catalogue only
