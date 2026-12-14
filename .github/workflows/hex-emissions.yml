@@ -18,6 +18,12 @@ jobs:
       - run: python -m pytest -q
       - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions.json --draws 100
       - run: python -m openskyfi.hexgrid --city Helsinki --resolution 9 --ring 8 --out outputs/helsinki_hex.geojson
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions-parity.json
+      - run: node --check docs/emissions.mjs && node --check docs/hexlab.mjs && node tests/test_emissions_web.mjs outputs/emissions-parity.json
+      - run: python scripts/build_web_h3.py --out outputs/hex
       - uses: actions/upload-artifact@v4
         with:
           name: openskyfi-hex-emissions-demo

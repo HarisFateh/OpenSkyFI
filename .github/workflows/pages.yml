@@ -19,6 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build canonical H3 study geometries
+        run: |
+          pip install .
+          python scripts/build_web_h3.py --out docs/data/hex
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

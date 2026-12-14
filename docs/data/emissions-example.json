@@ -1,0 +1,45 @@
+{
+  "data_origin": "synthetic_research_assumptions_not_aircraft_specification",
+  "mission": {
+    "distance_km": 25,
+    "cruise_speed_kmh": 150,
+    "cruise_power_kw": 180,
+    "hover_power_kw": 400,
+    "hover_minutes": 2,
+    "climb_power_kw": 260,
+    "climb_minutes": 1.5,
+    "descent_power_kw": 110,
+    "descent_minutes": 1.5,
+    "taxi_power_kw": 18,
+    "taxi_minutes": 3,
+    "auxiliary_power_kw": 5,
+    "turnaround_minutes": 12,
+    "usable_battery_kwh": 100,
+    "reserve_fraction": 0.2,
+    "charging_efficiency": 0.9,
+    "site_kwh_per_departure": 4,
+    "reposition_flights_per_revenue": 0.25,
+    "reposition_distance_km": 15,
+    "passengers": 2
+  },
+  "grid": {
+    "consumption_co2_g_per_kwh": 80,
+    "lifecycle_co2e_g_per_kwh": 105,
+    "source": "illustrative not Fingrid measurement; supply verified factor when available"
+  },
+  "lifecycle": {
+    "aircraft_embodied_kg_co2e": 100000,
+    "aircraft_lifetime_departures": 15000,
+    "battery_embodied_kg_co2e": 15000,
+    "battery_lifetime_departures": 2500,
+    "vertiport_embodied_kg_co2e": 500000,
+    "vertiport_lifetime_departures": 100000,
+    "maintenance_kg_co2e_per_departure": 1.5,
+    "ground_access_kg_co2e_per_revenue": 2
+  },
+  "ground_reference": {
+    "ground_distance_km": 32,
+    "kg_co2e_per_passenger_km": 0.08,
+    "displaced_ground_trip_fraction": 1
+  }
+}
