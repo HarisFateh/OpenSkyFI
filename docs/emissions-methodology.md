@@ -35,3 +35,18 @@ References:
 - https://data.fingrid.fi/en/datasets/396
 - https://reports.nlr.nl/items/11c60715-70cf-4c59-94-af1599ca31f7
 - https://link.springer.com/article/10.1007/s13272-026-00969-9
+
+## Time-aligned Fingrid ingestion and charge-planning module
+`openskyfi/grid_carbon.py` implements a bounded read of Fingrid dataset **396** with `FINGRID_API_KEY` in the `x-api-key` header and strict interval/UTC completeness checks. It fails closed for missing or overlapping intervals or likely pagination. Fingrid limits requests to one every two seconds per key, so the script intentionally performs one bounded up-to-24-hour request; for longer ranges, a rate-limited external scheduler must download and merge snapshots.
+
+```bash
+# Synthetic 15-minute charging-window regression demo (no key):
+python -m openskyfi.grid_carbon --input examples/fingrid_synthetic_15min.json --out outputs/charge.json --required-kwh 20 --max-kw 40
+
+# Actual time-aligned consumption CO2 factor (once authorised):
+export FINGRID_API_KEY=...  # set securely in a private environment, never commit
+python -m openskyfi.grid_carbon --start 2026-12-13T00:00:00Z --end 2026-12-14T00:00:00Z --out outputs/fingrid-charge.json --required-kwh 30 --max-kw 40
+```
+The optional scheduling optimiser minimises **accounted average-grid consumption CO2** or electricity price under per-slot power caps. It is not evidence that moving demand causes lower marginal grid emissions; make a separate causal grid model before making avoided-emission claims. Fingrid's electricity-consumption CO2 factor is common nationally, not a local per-city spatial factor. Each site's energy *demand* may differ because mission distances, grid connection, occupancy and repositioning differ.
+
+Fingrid API documentation: https://data.fingrid.fi/en/instructions ; 15-minute consumption CO2 data: https://data.fingrid.fi/en/datasets/396 .

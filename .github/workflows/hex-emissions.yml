@@ -28,6 +28,7 @@ jobs:
         run: |
           openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/helsinki-pilot --limit 500
           python -m openskyfi.grid_evidence --pilot-dir outputs/helsinki-pilot --out outputs/hex-observed
+      - run: python -m openskyfi.grid_carbon --input examples/fingrid_synthetic_15min.json --out outputs/charge_optimisation.json --required-kwh 20 --max-kw 40
       - uses: actions/upload-artifact@v4
         with:
           name: openskyfi-hex-emissions-demo
