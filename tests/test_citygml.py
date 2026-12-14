@@ -30,7 +30,7 @@ CITYGML = """<?xml version="1.0" encoding="UTF-8"?>
        <bldg:lod2MultiSurface><gml:MultiSurface><gml:surfaceMember>
         <gml:Polygon gml:id="roof-poly-2">
          <gml:exterior><gml:LinearRing>
-          <gml:posList srsDimension="3">25497770 6676280 8 25497780 6676280 8 25497780 6676290 8 25497770 6676290 8 25497770 6676280 8</gml:posList>
+          <gml:posList srsDimension="3">25497750 6676280 8 25497760 6676280 8 25497760 6676290 8 25497750 6676290 8 25497750 6676280 8</gml:posList>
          </gml:LinearRing></gml:exterior>
         </gml:Polygon>
        </gml:surfaceMember></gml:MultiSurface></bldg:lod2MultiSurface>
