@@ -1,0 +1,25 @@
+name: Hex grid and emissions research validation
+on:
+  push:
+    branches: ['feature/hex-emissions-intelligence']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -q
+      - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions.json --draws 100
+      - run: python -m openskyfi.hexgrid --city Helsinki --resolution 9 --ring 8 --out outputs/helsinki_hex.geojson
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openskyfi-hex-emissions-demo
+          path: outputs/
+          retention-days: 30
