@@ -1,0 +1,35 @@
+name: Browser H3 and emissions smoke
+on:
+  push:
+    branches: ['feature/hex-emissions-intelligence']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install .
+      - run: python scripts/build_web_h3.py --out docs/data/hex
+      - run: npm install --no-save playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - name: Run static website
+        run: |
+          nohup python -m http.server 8765 --directory docs > "$RUNNER_TEMP/openskyfi-http.log" 2>&1 &
+      - run: node tests/browser_smoke.mjs
+      - name: Upload diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openskyfi-browser-diagnostics
+          path: docs/index.html
+          retention-days: 7
