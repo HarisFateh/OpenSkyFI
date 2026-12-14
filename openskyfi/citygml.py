@@ -229,7 +229,7 @@ def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
         raise ValueError("polygon centroid transforms outside valid WGS84 longitude/latitude")
     wgs84 = transform_geometry(transformer.transform, polygon_xy)
     cells = {
-        str(resolution): h3.latlng_to_cell(lat, lon)
+        str(resolution): h3.latlng_to_cell(lat, lon, resolution)
         for resolution in h3_resolutions
     }
     return {
