@@ -506,6 +506,7 @@ def extract_citygml(
 
         building_rows.append({
             "building_key": unit_key,
+            "root_building_key": asset_building_key,
             "source_building_gml_id": source_unit_id,
             "unit_type": unit_type,
             "parent_unit_key": parent_key,
