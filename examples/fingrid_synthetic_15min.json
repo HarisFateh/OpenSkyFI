@@ -1,0 +1,11 @@
+{
+  "source": "synthetic input; dataset shape follows Fingrid 396",
+  "unit": "gCO2/kWh",
+  "data_origin": "synthetic_example_not_observed_fingrid",
+  "rows": [
+    {"start_utc":"2026-12-14T08:00:00Z","end_utc":"2026-12-14T08:15:00Z","source_dataset_id":396,"g_co2_per_kwh":130},
+    {"start_utc":"2026-12-14T08:15:00Z","end_utc":"2026-12-14T08:30:00Z","source_dataset_id":396,"g_co2_per_kwh":35},
+    {"start_utc":"2026-12-14T08:30:00Z","end_utc":"2026-12-14T08:45:00Z","source_dataset_id":396,"g_co2_per_kwh":90},
+    {"start_utc":"2026-12-14T08:45:00Z","end_utc":"2026-12-14T09:00:00Z","source_dataset_id":396,"g_co2_per_kwh":45}
+  ]
+}

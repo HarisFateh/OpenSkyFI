@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+const browser=await chromium.launch({headless:true});
+const errors=[];
+const page=await browser.newPage({viewport:{width:1365,height:900},acceptDownloads:true});
+page.on("pageerror",error=>errors.push(error.message));
+try{
+ await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded",timeout:60000});
+ await page.getByText(/217 H3 cells/).waitFor({timeout:30000});
+ await page.getByText(/kg CO₂/).first().waitFor({timeout:30000});
+ assert.match(await page.locator("#carbonLca").innerText(),/kg CO₂e/);
+ assert.equal(await page.locator("#hexRanking tr").count(),15);
+ await page.locator("#hexRings").selectOption("12");
+ await page.getByText(/469 H3 cells/).waitFor({timeout:30000});
+ await page.locator("#hexMetric").selectOption("entropy");
+ assert.match(await page.locator("#hexLegend").innerText(),/entropy/i);
+ await page.locator("#hexMode").selectOption("unknown");
+ assert.match(await page.locator("#hexStatus").innerText(),/Unknown evidence/i);
+ await page.locator("#hexMode").selectOption("observed");
+ assert.match(await page.locator("#hexStatus").innerText(),/Measured building counts/i);
+ await page.locator("#hexMode").selectOption("demo");
+ await page.locator("#hexMetric").selectOption("priority");
+ const prior=await page.locator("#hexRanking tr:first-child td:nth-child(3)").innerText();
+ await page.locator("#hexEntropyBlend").evaluate(el=>{el.value="60";el.dispatchEvent(new Event("input",{bubbles:true}));});
+ const next=await page.locator("#hexRanking tr:first-child td:nth-child(3)").innerText();
+ assert.notEqual(prior,next,"Entropy trade-off should update priority");
+ const weight=page.locator("#hexWeights input[type=range]").first();
+ await weight.evaluate(el=>{el.value="70";el.dispatchEvent(new Event("input",{bubbles:true}));});
+ assert.equal(await page.locator("#weight-geometry").inputValue(),"70");
+ await page.locator("#hexCity").selectOption("Oulu");
+ await page.locator("#hexCount").getByText(/469 H3 cells/).waitFor({timeout:30000});
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#hexExport").click();
+ const dl=await downloadPromise;
+ assert.match(dl.suggestedFilename(),/oulu-h3-r9-demo\.geojson/);
+ if(errors.length)throw Error("Browser errors: "+errors.join("; "));
+ console.log("Site browser smoke passed: H3 grid, city switch, observed/unassessed, emissions, weight controls, entropy and export");
+}finally{
+ await browser.close();
+}

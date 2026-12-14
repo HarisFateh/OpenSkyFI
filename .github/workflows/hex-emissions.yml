@@ -1,0 +1,36 @@
+name: Hex grid and emissions research validation
+on:
+  push:
+    branches: ['feature/hex-emissions-intelligence']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -q
+      - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions.json --draws 100
+      - run: python -m openskyfi.hexgrid --city Helsinki --resolution 9 --ring 8 --out outputs/helsinki_hex.geojson
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions-parity.json
+      - run: node --check docs/emissions.mjs && node --check docs/hexlab.mjs && node tests/test_emissions_web.mjs outputs/emissions-parity.json
+      - run: python scripts/build_web_h3.py --out outputs/hex
+      - name: Build actual attributed H3 observations
+        run: |
+          openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/helsinki-pilot --limit 500
+          python -m openskyfi.grid_evidence --pilot-dir outputs/helsinki-pilot --out outputs/hex-observed
+      - run: python -m openskyfi.grid_carbon --input examples/fingrid_synthetic_15min.json --out outputs/charge_optimisation.json --required-kwh 20 --max-kw 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openskyfi-hex-emissions-demo
+          path: outputs/
+          retention-days: 30
