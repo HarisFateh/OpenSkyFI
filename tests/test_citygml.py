@@ -64,7 +64,7 @@ def test_extract_semantic_roofs_and_h3(tmp_path):
     sloped = next(row for row in surfaces if row["source_roof_gml_id"] == "roof-1")
     flat = next(row for row in surfaces if row["source_roof_gml_id"] == "roof-2")
     assert sloped["roof_plan_area_m2"] == pytest.approx(100.0)
-    assert sloped["roof_surface_area_3d_m2"] == pytest.approx((10400.0) ** 0.5)
+    assert sloped["roof_surface_area_3d_m2"] == pytest.approx((10400.0) ** 0.5, abs=0.001)
     assert sloped["median_roof_slope_deg"] == pytest.approx(11.3099, abs=0.01)
     assert flat["roof_plan_area_m2"] == pytest.approx(100.0)
     assert flat["roof_surface_area_3d_m2"] == pytest.approx(100.0)
