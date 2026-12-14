@@ -26,6 +26,11 @@ jobs:
         run: |
           pip install .
           python scripts/build_web_h3.py --out docs/data/hex
+      - name: Build attributed Helsinki H3 observations
+        continue-on-error: true
+        run: |
+          openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir "${RUNNER_TEMP}/helsinki-pilot" --limit 500
+          python -m openskyfi.grid_evidence --pilot-dir "${RUNNER_TEMP}/helsinki-pilot" --out docs/data/observed
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

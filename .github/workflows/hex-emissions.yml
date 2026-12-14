@@ -24,6 +24,10 @@ jobs:
       - run: python -m openskyfi.emissions examples/emissions_scenario.json --out outputs/emissions-parity.json
       - run: node --check docs/emissions.mjs && node --check docs/hexlab.mjs && node tests/test_emissions_web.mjs outputs/emissions-parity.json
       - run: python scripts/build_web_h3.py --out outputs/hex
+      - name: Build actual attributed H3 observations
+        run: |
+          openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/helsinki-pilot --limit 500
+          python -m openskyfi.grid_evidence --pilot-dir outputs/helsinki-pilot --out outputs/hex-observed
       - uses: actions/upload-artifact@v4
         with:
           name: openskyfi-hex-emissions-demo
