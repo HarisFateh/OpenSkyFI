@@ -1,0 +1,28 @@
+name: CityGML extraction tests
+on:
+  pull_request:
+    paths:
+      - 'openskyfi/citygml.py'
+      - 'tests/test_citygml.py'
+      - 'hpc/csc/citygml_extract.sbatch'
+      - '.github/workflows/citygml-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'openskyfi/citygml.py'
+      - 'tests/test_citygml.py'
+      - 'hpc/csc/citygml_extract.sbatch'
+      - '.github/workflows/citygml-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  citygml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install '.[dev]'
+      - run: python -m pytest -q tests/test_citygml.py
