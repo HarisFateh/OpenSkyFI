@@ -70,3 +70,33 @@ References:
 - https://docs.csc.fi/apps/pytorch/
 - https://docs.csc.fi/data/Allas/using_allas/allas-conf/
 - https://docs.csc.fi/data/Allas/using_allas/rclone/
+
+
+## 5. Helsinki CityGML semantic roof extraction pilot
+
+The Kalasatama 2019 CityGML sample is a real semantic CityGML 2.0 source. The extractor reads Building, BuildingPart, RoofSurface, Polygon, exterior and interior rings. It creates:
+- buildings.jsonl: one record per Building / BuildingPart with aggregated roof evidence.
+- roof_surfaces.jsonl: one record per semantic RoofSurface.
+- roof_polygons.geojson: roof polygon geometries transformed horizontally to WGS84; vertical N2000 values remain explicit properties rather than being incorrectly placed in RFC 7946 GeoJSON Z coordinates.
+- h3_roof_metrics_r9.json and h3_roof_metrics_r10.json: real derived roof-geometry aggregates.
+- manifest.json: checksums, attribution, licence, CRS, QA counts and limitations.
+
+The extractor verifies the expected GML and ZIP SHA-256 values supplied for the Kalasatama sample. It uses EPSG:3879 horizontally and N2000 vertically according to City of Helsinki model metadata. Planar 3D surface area and slope are only reported when the polygon is planar within the configured tolerance. Invalid and non-planar geometries remain explicitly flagged; no automatic geometry repair is applied.
+
+These are geometry measurements, not rooftop suitability, structural capacity or aviation approvals. The 2019 Kalasatama sample is not a citywide or current inventory.
+
+### Run on Roihu CPU login
+    cd /projappl/project_2023200/OpenSkyFI
+    git pull --ff-only
+
+### Submit on Roihu CPU login
+    sbatch hpc/csc/citygml_extract.sbatch
+    squeue -u harism
+
+### Inspect after completion
+    sacct -j JOBID --format=JobID,JobName,State,Elapsed,AllocCPUS,MaxRSS,ExitCode
+    tail -n 100 /scratch/project_2023200/openskyfi/logs/citygml-roofs-JOBID.out
+
+### Back up to Allas
+    rclone copy -P /scratch/project_2023200/openskyfi/standard/helsinki_kalasatama_citygml_2019 s3allas-project_2023200:project-2023200-openskyfi-standard/helsinki_kalasatama_citygml_2019
+    rclone check /scratch/project_2023200/openskyfi/standard/helsinki_kalasatama_citygml_2019 s3allas-project_2023200:project-2023200-openskyfi-standard/helsinki_kalasatama_citygml_2019 --one-way
