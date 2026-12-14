@@ -318,6 +318,7 @@ def extract_citygml(
         for resolution in h3_resolutions
     }
     counts = Counter()
+    parse_error_samples = []
     roof_bounds = [math.inf, math.inf, math.inf, -math.inf, -math.inf, -math.inf]
     feature_path = output / "roof_polygons.geojson"
     feature_stream = feature_path.open("w", encoding="utf-8")
@@ -393,6 +394,8 @@ def extract_citygml(
                     ext = polygon_source_bounds(polygon)
                 except (ValueError, TypeError, OverflowError) as error:
                     counts["polygon_parse_errors"] += 1
+                    if len(parse_error_samples) < 5:
+                        parse_error_samples.append(str(error))
                     metrics = {
                         "geometry_status": "parse_error",
                         "plan_area_m2": None, "surface_area_3d_m2": None,
@@ -552,7 +555,14 @@ def extract_citygml(
             raise ValueError(f"Cannot interpret CityGML srsName {observed!r}") from error
 
     if not building_rows or not surface_rows or counts["exported_roof_polygons"] == 0:
-        raise ValueError("No semantic roof polygons could be extracted")
+        raise ValueError(
+            "No semantic roof polygons could be extracted: "
+            f"building_units={len(building_rows)}, roof_surfaces={len(surface_rows)}, "
+            f"roof_polygons={counts['roof_polygons']}, "
+            f"exported={counts['exported_roof_polygons']}, "
+            f"parse_errors={counts['polygon_parse_errors']}, "
+            f"examples={parse_error_samples}"
+        )
 
     write_jsonl(output / "buildings.jsonl", building_rows)
     write_jsonl(output / "roof_surfaces.jsonl", surface_rows)
