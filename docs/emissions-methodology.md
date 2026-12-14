@@ -50,3 +50,6 @@ python -m openskyfi.grid_carbon --start 2026-12-13T00:00:00Z --end 2026-12-14T00
 The optional scheduling optimiser minimises **accounted average-grid consumption CO2** or electricity price under per-slot power caps. It is not evidence that moving demand causes lower marginal grid emissions; make a separate causal grid model before making avoided-emission claims. Fingrid's electricity-consumption CO2 factor is common nationally, not a local per-city spatial factor. Each site's energy *demand* may differ because mission distances, grid connection, occupancy and repositioning differ.
 
 Fingrid API documentation: https://data.fingrid.fi/en/instructions ; 15-minute consumption CO2 data: https://data.fingrid.fi/en/datasets/396 .
+
+## Combining actual charging times with a mission
+The `grid_profile_from_schedule(plan)` helper transforms a time-slot charging result into a fractional charging-intensity profile that is accepted directly by `assess_emissions`. Unless an independently sourced lifecycle grid factor is supplied, complete lifecycle CO2e remains null even though operational grid CO2 is available. Operational charging energy demand should come from the mission model, not an arbitrary number; the charging optimiser will refuse an infeasible window.

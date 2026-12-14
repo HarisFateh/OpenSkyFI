@@ -50,3 +50,19 @@ def test_fingrid_key_only_in_header():
 
 def test_reject_ambiguous_time():
     with pytest.raises(ValueError):normalize_intervals([{"datasetId":396,"startTime":"2026-12-14T08:00:00","endTime":"2026-12-14T08:15:00","value":33}])
+
+def test_grid_schedule_feeds_lifecycle_engine():
+    from openskyfi.grid_carbon import grid_profile_from_schedule
+    from openskyfi.emissions import assess_emissions
+    scenario=json.loads((Path(__file__).parents[1]/"examples/emissions_scenario.json").read_text())
+    plan=optimize_charge(slots(),required_kwh=20,max_power_kw=40)
+    grid=grid_profile_from_schedule(plan)
+    assert sum(x["energy_fraction"] for x in grid["charging_profile"])==pytest.approx(1)
+    scenario["grid"]=grid
+    missing=assess_emissions(scenario)
+    assert missing["total_lifecycle_kg_co2e"] is None
+    grid=grid_profile_from_schedule(plan,lifecycle_co2e_g_per_kwh=130)
+    scenario["grid"]=grid
+    complete=assess_emissions(scenario)
+    assert complete["total_lifecycle_kg_co2e"]>0
+    assert complete["electricity_consumption_co2_kg"]>0

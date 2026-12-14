@@ -143,6 +143,35 @@ def optimize_charge(rows,*,required_kwh,max_power_kw,objective="co2",price_eur_p
             "schedule":[{**s,"selected_kwh":round(optimal[s["index"]],6)} for s in sorted_chrono]}
     return result
 
+def grid_profile_from_schedule(plan, *, lifecycle_co2e_g_per_kwh=None):
+    """Connect selected charging slots to openskyfi.emissions.assess_emissions.
+
+    National observed *consumption CO2* values flow through intact. Lifecycle
+    factors remain missing unless independently supplied. Zero-kWh slots are
+    excluded; fractions are renormalised to avoid roundoff in plan exports.
+    """
+    if not isinstance(plan,dict) or not isinstance(plan.get("schedule"),list):
+        raise ValueError("charging plan required")
+    selected=[r for r in plan["schedule"] if r.get("selected_kwh",0)>0]
+    total=sum(r["selected_kwh"] for r in selected)
+    if total<=0:raise ValueError("no allocated charging energy")
+    if lifecycle_co2e_g_per_kwh is not None and (
+        not isinstance(lifecycle_co2e_g_per_kwh,(int,float))
+        or isinstance(lifecycle_co2e_g_per_kwh,bool)
+        or not isfinite(lifecycle_co2e_g_per_kwh) or lifecycle_co2e_g_per_kwh<0):
+        raise ValueError("invalid lifecycle factor")
+    profile=[]
+    for row in selected:
+        item={"energy_fraction":row["selected_kwh"]/total,
+              "consumption_co2_g_per_kwh":row["g_co2_per_kwh"]}
+        if lifecycle_co2e_g_per_kwh is not None:
+            item["lifecycle_co2e_g_per_kwh"]=lifecycle_co2e_g_per_kwh
+        profile.append(item)
+    return {"charging_profile":profile,
+            "source":SOURCE,
+            "factor_basis":"observed/assumed consumption-average CO2, not marginal",
+            "lifecycle_factor_source":"separate analyst assumption" if lifecycle_co2e_g_per_kwh is not None else None}
+
 if __name__=="__main__":
     import argparse,os
     p=argparse.ArgumentParser(description="Fetch bounded Finnish consumption CO2 or optimise an offline charging schedule")
