@@ -19,6 +19,7 @@ def build(out):
             geo=cells_geojson(city,cells)
             for f in geo["features"]:
                 f["properties"]["ring_distance"]=h3.grid_distance(origin,f["id"])
+                f["properties"]["center_latlon"]=list(h3.cell_to_latlng(f["id"]))
             geo["metadata"].update({"ring_max":12,"centre_latlon":list(loc),
                                      "does_not_identify_aviation_sites":True,
                                      "data_origin":"H3 geometry only; no observed suitability"})

@@ -81,11 +81,14 @@ function demoFeatures(cell){
  return {features:f,carbon_intensity:intensity};
 }
 function featureCell(f){
- if(mode!=="demo")return {status:"unassessed",score:null,coverage:0,entropy:null,intensity:null,features:{},observedCount:mode==="observed"?(observed.get(cell.id)?.building_count??null):null};
+ if(mode!=="demo")return {status:"unassessed",score:null,coverage:0,entropy:null,intensity:null,features:{},observedCount:mode==="observed"?(observed.get(f.id)?.building_count??null):null};
  const d=demoFeatures(f);
  const a=assess(d.features,{},currentW());
- return {status:a.status,score:a.score_lower_bound,coverage:a.weighted_feature_coverage,
-  entropy:entropy(d.features,currentW()),intensity:d.carbon_intensity,features:d.features};
+ const h=entropy(d.features,currentW());
+ const blend=Number($("hexEntropyBlend").value)/100;
+ const priority=h==null?null:(1-blend)*a.score_lower_bound + blend*100*h;
+ return {status:a.status,score:a.score_lower_bound,score_upper:a.score_upper_bound,priority,
+  coverage:a.weighted_feature_coverage,entropy:h,intensity:d.carbon_intensity,features:d.features};
 }
 function color(c){
  if(mode==="unknown")return "#6b7984";
@@ -96,7 +99,7 @@ function color(c){
   return v<.2?"#9b4942":v<.4?"#cf8953":v<.6?"#cfb26e":v<.8?"#5fa596":"#40cda9";
  }
  const overlay=$("hexMetric").value;
- const value=overlay==="entropy"?c.entropy:overlay==="coverage"?c.coverage:overlay==="carbon"?c.intensity==null?null:1-clamp(c.intensity/1):overlay==="buildings"?null:c.score/100;
+ const value=overlay==="entropy"?c.entropy:overlay==="coverage"?c.coverage:overlay==="priority"?c.priority==null?null:c.priority/100:overlay==="carbon"?c.intensity==null?null:1-clamp(c.intensity/1):overlay==="buildings"?null:c.score/100;
  if(value==null||!Number.isFinite(value))return "#6b7984";
  const v=clamp(value);
  return v<.2?"#9b4942":v<.4?"#cf8953":v<.6?"#cfb26e":v<.8?"#5fa596":"#40cda9";
@@ -106,13 +109,60 @@ function detail(feature){
  selected=feature;
  const p=feature.properties,s=featureCell(feature);
  $("hexSelected").textContent="Cell "+p.cell_id+" · "+p.city_context+" · ring "+p.ring_distance;
- $("hexScore").textContent=s.score==null?"Not assessed":fmt(s.score)+"/100 (illustrative)";
+ $("hexScore").textContent=s.score==null?"Not assessed":(fmt(s.score)+"–"+fmt(s.score_upper)+"/100 (illustrative)");
  $("hexBuildings").textContent=s.observedCount==null?"Unknown":s.observedCount+" (pilot)";
  $("hexEntropy").textContent=fmt(s.entropy,3);
  $("hexCoverage").textContent=fmt(s.coverage*100,1)+"%";
  $("hexCarbon").textContent=s.intensity==null?"Unknown":fmt(s.intensity,3)+" kg CO₂e/pkm (assumed)";
  $("hexEvidence").textContent=mode==="unknown"?"No observed cell-level features have been ingested. All gates and factors are unknown.":mode==="observed"?(s.observedCount==null?"No published observations for this cell; outside the bounded pilot is NOT zero buildings.":("City of Helsinki CC BY 4.0, bounded WFS footprint pilot: "+s.observedCount+" buildings assigned by polygon centroid. These are not verified sites; no airspace or roof suitability observations.")):("Synthetic feature values: "+keys.map(k=>LABELS[k]+" "+(s.features[k]==null?"unknown":fmt(s.features[k],2))).join(" · ")+". Aviation/structural gates are unknown.");
  $("hexStatus").textContent=mode==="unknown"?"Unknown evidence · no ranking":mode==="observed"?"Measured building counts only · no feasibility score":("Unverified demonstration · "+(s.status==="requires_review"?"gates need review":s.status));
+}
+function renderHexRanking(visible){
+ const table=$("hexRanking");table.replaceChildren();
+ let rows=[];
+ if(mode==="demo"){
+  rows=visible.map(f=>({f,c:featureCell(f)})).filter(r=>r.c.priority!=null);
+  rows.sort((a,b)=>b.c.priority-a.c.priority);
+  $("hexRankingNote").textContent="Top 15 synthetic priority cells. The score is a modelling illustration, not site suitability.";
+ }else if(mode==="observed"){
+  rows=visible.map(f=>({f,c:featureCell(f)})).filter(r=>r.c.observedCount!=null);
+  rows.sort((a,b)=>b.c.observedCount-a.c.observedCount);
+  $("hexRankingNote").textContent="Largest observed footprint counts in the bounded Helsinki pilot; this is NOT a vertiport ranking.";
+ }else{
+  $("hexRankingNote").textContent="No feature observations. A defensible suitability ranking cannot be computed.";
+ }
+ for(const x of rows.slice(0,15)){
+  const tr=document.createElement("tr"),button=document.createElement("button"),td=document.createElement("td");
+  button.textContent=x.f.id;button.addEventListener("click",()=>{
+   detail(x.f);
+   if(hmap){const p=x.f.properties.center_latlon;if(p)hmap.panTo(p);}
+  });
+  td.append(button);tr.append(td);
+  const c=x.f.properties.center_latlon??[];
+  for(const val of [
+    c.length?fmt(c[0],4)+", "+fmt(c[1],4):"n/a",
+    mode==="demo"?fmt(x.c.priority):"Not ranked",
+    fmt(x.c.entropy,3),
+    mode==="demo"?fmt(x.c.coverage*100)+"% (assumed)":"Not assessed",
+    x.c.observedCount??"Unknown"
+  ]){const cell=document.createElement("td");cell.textContent=String(val);tr.append(cell);}
+  table.append(tr);
+ }
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No comparable values available.";tr.append(td);table.append(tr);}
+}
+function renderHexWeights(){
+ const root=$("hexWeights");root.replaceChildren();
+ for(const k of keys){
+  const box=document.createElement("div"),row=document.createElement("div"),label=document.createElement("label"),out=document.createElement("output"),slider=document.createElement("input");
+  row.className="between";label.textContent=LABELS[k];slider.type="range";slider.min="0";slider.max="100";slider.step="1";
+  const original=$("weight-"+k);slider.value=original?.value??DEFAULT_WEIGHTS[k];out.textContent=slider.value;
+  row.append(label,out);box.append(row,slider);root.append(box);
+  slider.addEventListener("input",()=>{
+   out.textContent=slider.value;
+   const source=$("weight-"+k);if(source){source.value=slider.value;source.dispatchEvent(new Event("input",{bubbles:true}));}
+   else updateCells();
+  });
+ }
 }
 function updateCells(){
  if(!cells.length)return;
@@ -131,6 +181,7 @@ function updateCells(){
  if(selected&&visible.some(f=>f.id===selected.id))detail(selected);
  else if(visible[0])detail(visible[0]);
  $("hexExport").disabled=!visible.length;
+ renderHexRanking(visible);
 }
 async function loadHex(){
  const city=$("hexCity").value,res=Number($("hexResolution").value),seq=++loading;
@@ -157,6 +208,7 @@ async function loadHex(){
     }
    }catch{}
   }
+  if(seq!==loading)return;
   selected=null;
   updateCells();
  }catch(e){cells=[];$("hexCount").textContent="H3 geometry unavailable: "+e.message+". Run Pages build workflow.";if(layer&&hmap)hmap.removeLayer(layer);}
@@ -168,6 +220,7 @@ function init(){
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(hmap);
  }else $("hexMap").textContent="The mapping library is unavailable. Use the download when the static H3 data loads.";
  $("hexMode").addEventListener("change",e=>{mode=e.target.value;selected=null;if(mode==="observed")$("hexMetric").value="buildings";else if($("hexMetric").value==="buildings")$("hexMetric").value="score";updateCells();});
+ $("hexEntropyBlend").addEventListener("input",()=>{$("hexEntropyBlendOut").textContent=$("hexEntropyBlend").value+"%";updateCells();});
  for(const id of ["hexCity","hexResolution"]){$(id).addEventListener("change",loadHex);}
  for(const id of ["hexMetric","hexRings","carbonThreshold"]){$(id).addEventListener("change",updateCells);}
  $("hexExport").addEventListener("click",()=>{
@@ -184,10 +237,12 @@ function init(){
   a.href=url;a.download="openskyfi-"+slug($("hexCity").value)+"-h3-r"+$("hexResolution").value+"-"+mode+".geojson";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
  });
- for(const id of ["weights","preset","resetWeights"]){$(id)?.addEventListener(id==="weights"?"input":"click",()=>setTimeout(updateCells,0));}
- $("preset")?.addEventListener("change",()=>setTimeout(updateCells,0));
+ for(const id of ["weights","preset","resetWeights"]){
+  $(id)?.addEventListener(id==="weights"?"input":"click",()=>setTimeout(()=>{if(id!=="weights")renderHexWeights();updateCells();},0));
+ }
+ $("preset")?.addEventListener("change",()=>setTimeout(()=>{renderHexWeights();updateCells();},0));
  for(const id of ["hexRings","hexMetric"]){$(id).addEventListener("input",updateCells);}
- loadHex();
+ renderHexWeights();loadHex();
  fetch("data/emissions-example.json").then(r=>r.json()).then(data=>{caseData=data;initModel();renderEmission();updateCells();})
  .catch(e=>{$("carbonMessage").textContent="Emission scenario failed to load: "+e.message;});
 }
