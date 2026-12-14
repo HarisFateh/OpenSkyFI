@@ -1,0 +1,32 @@
+name: Check CSC deployment scripts
+on:
+  pull_request:
+    paths:
+      - 'hpc/csc/**'
+      - '.github/workflows/csc-deployment-syntax.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hpc/csc/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax validation
+        run: |
+          set -euo pipefail
+          for script in hpc/csc/*.sh hpc/csc/*.sbatch; do
+            echo "Validating $script"
+            bash -n "$script"
+          done
+      - name: Check correct CSC account
+        run: |
+          set -euo pipefail
+          for script in hpc/csc/*.sbatch; do
+            grep -q '^#SBATCH --account=project_2023200$' "$script"
+          done
+          grep -q 's3allas-' hpc/csc/allas_init_and_backup.sh
