@@ -1,7 +1,7 @@
 # Hexagonal intelligence and entropy: design and scientific limitations
 
 ## Why city-centre pins were inadequate
-Pins identify a city context only. Spatial screening requires a systematic tessellation and, separately, building or parcel candidate identification. The preview generates **H3 spatial cells at resolutions 8–10 and rings 4/8/12 around 11 city context centres**. A disk around a point is NOT the city's administrative boundary. A future national computation will fill official municipal/urban polygons, apply disjoint restrictions, and intersect real parcel/building features.
+Pins identify a city context only. Spatial screening requires a systematic tessellation and, separately, building or parcel candidate identification. The preview generates **H3 spatial cells at resolutions 8–10 and rings 4/8/12 around 14 city context centres**. A disk around a point is NOT the city's administrative boundary. A future national computation will fill official municipal/urban polygons, apply disjoint restrictions, and intersect real parcel/building features.
 
 H3 cells are indices used to aggregate and compare spatial observations, not approved landing sites, coordinates of guaranteed infrastructure, or survey boundaries. Hexes have slightly varying areas; densities should use H3-reported cell area, not raw counts, in cross-resolution comparisons.
 
