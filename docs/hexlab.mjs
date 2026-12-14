@@ -7,7 +7,7 @@ const slug=s=>s.toLowerCase().replaceAll("ä","a").replaceAll("ö","o");
 const fmt=(v,n=1)=>v==null?"Not available":v.toFixed(n);
 const clamp=v=>Math.max(0,Math.min(1,v));
 let hmap=null,layer=null,cells=[],selected=null,caseData=null,loading=0;
-let cache=new Map(),mode="demo",currentWeights={...DEFAULT_WEIGHTS};
+let cache=new Map(),mode="demo",currentWeights={...DEFAULT_WEIGHTS},observed=new Map(),observationAvailable=false;
 const spec=[
  ["mission.distance_km","Route length (km)",1,200,.5],
  ["mission.passengers","Passengers",0,6,1],
@@ -81,7 +81,7 @@ function demoFeatures(cell){
  return {features:f,carbon_intensity:intensity};
 }
 function featureCell(f){
- if(mode==="unknown")return {status:"unassessed",score:null,coverage:0,entropy:null,intensity:null,features:{}};
+ if(mode!=="demo")return {status:"unassessed",score:null,coverage:0,entropy:null,intensity:null,features:{},observedCount:mode==="observed"?(observed.get(cell.id)?.building_count??null):null};
  const d=demoFeatures(f);
  const a=assess(d.features,{},currentW());
  return {status:a.status,score:a.score_lower_bound,coverage:a.weighted_feature_coverage,
@@ -89,29 +89,36 @@ function featureCell(f){
 }
 function color(c){
  if(mode==="unknown")return "#6b7984";
+ if(mode==="observed"){
+  if($("hexMetric").value!=="buildings"||c.observedCount==null)return "#6b7984";
+  const max=Math.max(1,...Array.from(observed.values(),r=>r.building_count));
+  const v=Math.log1p(c.observedCount)/Math.log1p(max);
+  return v<.2?"#9b4942":v<.4?"#cf8953":v<.6?"#cfb26e":v<.8?"#5fa596":"#40cda9";
+ }
  const overlay=$("hexMetric").value;
- const value=overlay==="entropy"?c.entropy:overlay==="coverage"?c.coverage:overlay==="carbon"?c.intensity==null?null:1-clamp(c.intensity/1):c.score/100;
+ const value=overlay==="entropy"?c.entropy:overlay==="coverage"?c.coverage:overlay==="carbon"?c.intensity==null?null:1-clamp(c.intensity/1):overlay==="buildings"?null:c.score/100;
  if(value==null||!Number.isFinite(value))return "#6b7984";
  const v=clamp(value);
  return v<.2?"#9b4942":v<.4?"#cf8953":v<.6?"#cfb26e":v<.8?"#5fa596":"#40cda9";
 }
-function info(c){const p=c.properties;return (mode==="unknown"?"NO ASSESSMENT · ":"SYNTHETIC SCENARIO · ")+p.cell_id+"<br>Ring "+p.ring_distance+" · H3 resolution "+p.h3_resolution;}
+function info(c){const p=c.properties;return (mode==="unknown"?"NO ASSESSMENT · ":mode==="observed"?"ACTUAL FOOTPRINT OBSERVATIONS · ":"SYNTHETIC SCENARIO · ")+p.cell_id+"<br>Ring "+p.ring_distance+" · H3 resolution "+p.h3_resolution;}
 function detail(feature){
  selected=feature;
  const p=feature.properties,s=featureCell(feature);
  $("hexSelected").textContent="Cell "+p.cell_id+" · "+p.city_context+" · ring "+p.ring_distance;
  $("hexScore").textContent=s.score==null?"Not assessed":fmt(s.score)+"/100 (illustrative)";
+ $("hexBuildings").textContent=s.observedCount==null?"Unknown":s.observedCount+" (pilot)";
  $("hexEntropy").textContent=fmt(s.entropy,3);
  $("hexCoverage").textContent=fmt(s.coverage*100,1)+"%";
  $("hexCarbon").textContent=s.intensity==null?"Unknown":fmt(s.intensity,3)+" kg CO₂e/pkm (assumed)";
- $("hexEvidence").textContent=mode==="unknown"?"No observed cell-level features have been ingested. All gates and factors are unknown.":("Synthetic feature values: "+keys.map(k=>LABELS[k]+" "+(s.features[k]==null?"unknown":fmt(s.features[k],2))).join(" · ")+". Aviation/structural gates are unknown.");
- $("hexStatus").textContent=mode==="unknown"?"Unknown evidence · no ranking":("Unverified demonstration · "+(s.status==="requires_review"?"gates need review":s.status));
+ $("hexEvidence").textContent=mode==="unknown"?"No observed cell-level features have been ingested. All gates and factors are unknown.":mode==="observed"?(s.observedCount==null?"No published observations for this cell; outside the bounded pilot is NOT zero buildings.":("City of Helsinki CC BY 4.0, bounded WFS footprint pilot: "+s.observedCount+" buildings assigned by polygon centroid. These are not verified sites; no airspace or roof suitability observations.")):("Synthetic feature values: "+keys.map(k=>LABELS[k]+" "+(s.features[k]==null?"unknown":fmt(s.features[k],2))).join(" · ")+". Aviation/structural gates are unknown.");
+ $("hexStatus").textContent=mode==="unknown"?"Unknown evidence · no ranking":mode==="observed"?"Measured building counts only · no feasibility score":("Unverified demonstration · "+(s.status==="requires_review"?"gates need review":s.status));
 }
 function updateCells(){
  if(!cells.length)return;
  const visible=cells.filter(f=>f.properties.ring_distance<=Number($("hexRings").value));
  $("hexCount").textContent=visible.length+" H3 cells displayed (study-area context, not sites)";
- $("hexLegend").textContent=mode==="unknown"?"Grey: no observed evidence":$("hexMetric").selectedOptions[0].textContent+" · red = lower · green = higher · synthetic";
+ $("hexLegend").textContent=mode==="unknown"?"Grey: no observed evidence":mode==="observed"?(observationAvailable?"City of Helsinki CC BY 4.0 · green = more observed buildings; grey = not observed (NOT zero)":"No real hex aggregate available from the current site build"):$("hexMetric").selectedOptions[0].textContent+" · red = lower · green = higher · synthetic";
  if(layer&&hmap)hmap.removeLayer(layer);
  const display=visible.map(f=>({...f,properties:{...f.properties,...featureCell(f)}}));
  if(hmap&&globalThis.L){
@@ -137,6 +144,19 @@ async function loadHex(){
   }
   if(seq!==loading)return;
   cells=cache.get(filename).features;
+  observed=new Map();observationAvailable=false;
+  if(city==="Helsinki"){
+   try{
+    const obs=await fetch("data/observed/helsinki-hex-obs-r"+res+".json");
+    if(obs.ok){
+     const payload=await obs.json();
+     if(payload.data_origin==="real_derived_footprint"&&payload.license==="CC-BY-4.0"&&payload.h3_resolution===res){
+      observed=new Map(payload.cells.map(x=>[x.cell_id,x]));
+      observationAvailable=true;
+     }
+    }
+   }catch{}
+  }
   selected=null;
   updateCells();
  }catch(e){cells=[];$("hexCount").textContent="H3 geometry unavailable: "+e.message+". Run Pages build workflow.";if(layer&&hmap)hmap.removeLayer(layer);}
@@ -147,18 +167,19 @@ function init(){
   hmap=L.map("hexMap",{preferCanvas:true}).setView([63,25],5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(hmap);
  }else $("hexMap").textContent="The mapping library is unavailable. Use the download when the static H3 data loads.";
- $("hexMode").addEventListener("change",e=>{mode=e.target.value;selected=null;updateCells();});
+ $("hexMode").addEventListener("change",e=>{mode=e.target.value;selected=null;if(mode==="observed")$("hexMetric").value="buildings";else if($("hexMetric").value==="buildings")$("hexMetric").value="score";updateCells();});
  for(const id of ["hexCity","hexResolution"]){$(id).addEventListener("change",loadHex);}
  for(const id of ["hexMetric","hexRings","carbonThreshold"]){$(id).addEventListener("change",updateCells);}
  $("hexExport").addEventListener("click",()=>{
   const visible=cells.filter(f=>f.properties.ring_distance<=Number($("hexRings").value));
   const result={type:"FeatureCollection",metadata:{city_context:$("hexCity").value,
    h3_resolution:Number($("hexResolution").value),ring_max:Number($("hexRings").value),
-   data_origin:mode==="demo"?"synthetic_demonstration":"unassessed_h3_geometry",
+   data_origin:mode==="demo"?"synthetic_demonstration":mode==="observed"?"real_derived_footprint_aggregate":"unassessed_h3_geometry",
+   source_attribution:mode==="observed"?"City of Helsinki, City Survey Services (CC BY 4.0)":null,
    suitability_labels_are_real:false,operational_approval:false,
    study_area_is_municipality_boundary:false,weight_profile:currentW(),
    emission_inputs:mode==="demo"?caseData:null},
-   features:visible.map(f=>({...f,properties:{...f.properties,...featureCell(f),features:mode==="demo"?featureCell(f).features:{}}}))};
+   features:visible.map(f=>({...f,properties:{...f.properties,...featureCell(f),features:mode==="demo"?featureCell(f).features:{},observed_building_count:mode==="observed"?(observed.get(f.id)?.building_count??null):null}}))};
   const url=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:"application/geo+json"})),a=document.createElement("a");
   a.href=url;a.download="openskyfi-"+slug($("hexCity").value)+"-h3-r"+$("hexResolution").value+"-"+mode+".geojson";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);

@@ -43,3 +43,11 @@ See docs/architecture.md, config/sources.csv and docs/data_publication.md. The e
 - `python -m openskyfi.emissions examples/emissions_scenario.json --draws 200`
 - `python -m openskyfi.hexgrid --city Helsinki --resolution 9 --ring 8 --out outputs/helsinki_hex.geojson` generates 217 H3 cells (context-only, not municipal boundaries or approved sites).
 - See [emissions scientific methodology](docs/emissions-methodology.md). Missing lifecycle factors yield null full-LCA totals, not zero.
+
+## Real H3 aggregation
+The website can optionally display attributed **observed** building-count aggregates from the bounded Helsinki WFS pilot. Missing cells are not zero and are not scored. On a network-connected workstation:
+```bash
+openskyfi pilot-helsinki --bbox 385000 6670000 386000 6671000 --output-dir outputs/hel-real --limit 500
+python -m openskyfi.grid_evidence --pilot-dir outputs/hel-real --out outputs/hel-hex
+```
+The GitHub Pages build attempts this acquisition as an optional step; if the source is unavailable, the website remains usable with explicitly unassessed cells. Citywide coverage and H3-based feasibility depend on additional licensed data and validation.
