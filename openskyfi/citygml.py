@@ -334,7 +334,7 @@ def extract_citygml(
         json.dump(feature, feature_stream, ensure_ascii=False, allow_nan=False)
         first_feature = False
 
-    def process_unit(unit, parent_key, current_member):
+    def process_unit(unit, parent_key, root_building_key, current_member):
         nonlocal unit_sequence
         unit_sequence += 1
         unit_type = local_name(unit.tag)
@@ -348,6 +348,7 @@ def extract_citygml(
         else:
             unit_key = f"member_{current_member:06d}_unit_{unit_sequence:06d}"
             counts["missing_building_gml_ids"] += 1
+        asset_building_key = root_building_key or unit_key
 
         roofs = collect_roof_surfaces(unit)
         building_plan = 0.0
@@ -444,7 +445,9 @@ def extract_citygml(
                     "roof_polygon_key": polygon_key,
                     "roof_surface_key": surface_key,
                     "source_roof_gml_id": source_surface_id,
-                    "building_key": unit_key,
+                    "building_key": asset_building_key,
+                    "building_unit_key": unit_key,
+                    "parent_unit_key": parent_key,
                     "source_building_gml_id": source_unit_id,
                     "unit_type": unit_type,
                     "geometry_status": metrics["geometry_status"],
@@ -473,7 +476,7 @@ def extract_citygml(
                     for resolution in h3_resolutions:
                         cell = metrics["h3_cells"][str(resolution)]
                         bucket = h3_bins[resolution][cell]
-                        bucket["building_keys"].add(unit_key)
+                        bucket["building_keys"].add(asset_building_key)
                         bucket["roof_surface_keys"].add(surface_key)
                         bucket["polygon_count"] += 1
                         bucket["plan_area_m2"] += plan_area
@@ -489,6 +492,7 @@ def extract_citygml(
                 "roof_surface_key": surface_key,
                 "source_roof_gml_id": source_surface_id,
                 "building_key": unit_key,
+                "root_building_key": asset_building_key,
                 "source_building_gml_id": source_unit_id,
                 "unit_type": unit_type,
                 "polygon_count": roof_polygon_total,
@@ -518,13 +522,15 @@ def extract_citygml(
             "operational_approval": False,
         })
 
-    def walk_units(node, parent_key, current_member):
+    def walk_units(node, parent_key, root_building_key, current_member):
         current_parent = parent_key
+        current_root = root_building_key
         if local_name(node.tag) in UNIT_TAGS:
-            process_unit(node, parent_key, current_member)
+            process_unit(node, parent_key, root_building_key, current_member)
             current_parent = building_rows[-1]["building_key"]
+            current_root = building_rows[-1]["root_building_key"]
         for child in list(node):
-            walk_units(child, current_parent, current_member)
+            walk_units(child, current_parent, current_root, current_member)
 
     try:
         for event, element in ET.iterparse(source, events=("start", "end")):
@@ -536,7 +542,7 @@ def extract_citygml(
             if local_name(element.tag) == "cityObjectMember":
                 member_index += 1
                 counts["city_object_members"] += 1
-                walk_units(element, None, member_index)
+                walk_units(element, None, None, member_index)
                 element.clear()
     finally:
         feature_stream.write("\n]}\n")

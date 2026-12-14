@@ -73,6 +73,7 @@ def test_extract_semantic_roofs_and_h3(tmp_path):
     h3_data = json.loads((out / "h3_roof_metrics_r9.json").read_text())
     assert len(h3_data["cells"]) >= 1
     assert sum(row["roof_polygon_count"] for row in h3_data["cells"]) == 2
+    assert sum(row["building_count"] for row in h3_data["cells"]) == 1
     assert h3_data["does_not_establish_site_feasibility"] is True
 
 
