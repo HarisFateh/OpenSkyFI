@@ -25,10 +25,10 @@ def test_fingrid_parse_and_missing_interval():
     rows=[{"datasetId":396,"startTime":s["start_utc"],"endTime":s["end_utc"],"value":s["g_co2_per_kwh"]} for s in slots()]
     parsed=normalize_intervals(list(reversed(rows)),"2026-12-14T08:00:00Z","2026-12-14T09:00:00Z")
     assert len(parsed)==4
-    with pytest.raises(ValueError):normalize_intervals(rows[1:])
+    with pytest.raises(ValueError):normalize_intervals(rows[1:],"2026-12-14T08:00:00Z","2026-12-14T09:00:00Z")
     rows[2]["startTime"]="2026-12-14T08:34:00Z"
     with pytest.raises(ValueError):normalize_intervals(rows)
-    with pytest.raises(ValueError):normalize_intervals([{"datasetId":266,**rows[0]}])
+    with pytest.raises(ValueError):normalize_intervals([{**rows[0],"datasetId":266}])
 
 def test_fingrid_key_only_in_header():
     raw=[{"datasetId":396,"startTime":s["start_utc"],"endTime":s["end_utc"],"value":s["g_co2_per_kwh"]} for s in slots()]
