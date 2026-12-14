@@ -225,6 +225,8 @@ def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
 
     centroid = polygon_xy.centroid
     lon, lat = transformer.transform(centroid.x, centroid.y)
+    if not (math.isfinite(lon) and math.isfinite(lat) and -180 <= lon <= 180 and -90 <= lat <= 90):
+        raise ValueError("polygon centroid transforms outside valid WGS84 longitude/latitude")
     wgs84 = transform_geometry(transformer.transform, polygon_xy)
     cells = {
         str(resolution): h3.latlng_to_cell(lat, lon)
