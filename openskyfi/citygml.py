@@ -491,8 +491,8 @@ def extract_citygml(
             surface_rows.append({
                 "roof_surface_key": surface_key,
                 "source_roof_gml_id": source_surface_id,
-                "building_key": unit_key,
-                "root_building_key": asset_building_key,
+                "building_key": asset_building_key,
+                "building_unit_key": unit_key,
                 "source_building_gml_id": source_unit_id,
                 "unit_type": unit_type,
                 "polygon_count": roof_polygon_total,
