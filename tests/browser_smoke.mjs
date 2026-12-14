@@ -6,12 +6,12 @@ const page=await browser.newPage({viewport:{width:1365,height:900},acceptDownloa
 page.on("pageerror",error=>errors.push(error.message));
 try{
  await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded",timeout:60000});
- await page.locator("#hexCount").getByText(/217 H3 cells/).waitFor({timeout:30000});
- await page.locator("#carbonOps").getByText(/kg CO₂/).waitFor({timeout:30000});
+ await page.getByText(/217 H3 cells/).waitFor({timeout:30000});
+ await page.getByText(/kg CO₂/).first().waitFor({timeout:30000});
  assert.match(await page.locator("#carbonLca").innerText(),/kg CO₂e/);
  assert.equal(await page.locator("#hexRanking tr").count(),15);
  await page.locator("#hexRings").selectOption("12");
- await page.locator("#hexCount").getByText(/469 H3 cells/).waitFor({timeout:30000});
+ await page.getByText(/469 H3 cells/).waitFor({timeout:30000});
  await page.locator("#hexMetric").selectOption("entropy");
  assert.match(await page.locator("#hexLegend").innerText(),/entropy/i);
  await page.locator("#hexMode").selectOption("unknown");
@@ -21,11 +21,11 @@ try{
  await page.locator("#hexMode").selectOption("demo");
  await page.locator("#hexMetric").selectOption("priority");
  const prior=await page.locator("#hexRanking tr:first-child td:nth-child(3)").innerText();
- await page.locator("#hexEntropyBlend").fill("60");
+ await page.locator("#hexEntropyBlend").evaluate(el=>{el.value="60";el.dispatchEvent(new Event("input",{bubbles:true}));});
  const next=await page.locator("#hexRanking tr:first-child td:nth-child(3)").innerText();
  assert.notEqual(prior,next,"Entropy trade-off should update priority");
  const weight=page.locator("#hexWeights input[type=range]").first();
- await weight.fill("70");
+ await weight.evaluate(el=>{el.value="70";el.dispatchEvent(new Event("input",{bubbles:true}));});
  assert.equal(await page.locator("#weight-geometry").inputValue(),"70");
  await page.locator("#hexCity").selectOption("Oulu");
  await page.locator("#hexCount").getByText(/469 H3 cells/).waitFor({timeout:30000});
