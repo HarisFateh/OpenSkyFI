@@ -2,7 +2,7 @@ import {assess,DEFAULT_WEIGHTS,LABELS} from "./model.mjs";
 import {emissions} from "./emissions.mjs";
 const $=id=>document.getElementById(id);
 const keys=Object.keys(DEFAULT_WEIGHTS);
-const cityList=["Helsinki","Espoo","Vantaa","Tampere","Turku","Oulu","Jyväskylä","Kuopio","Lahti","Vaasa","Rovaniemi"];
+const cityList=["Helsinki","Espoo","Vantaa","Tampere","Turku","Oulu","Jyväskylä","Kuopio","Lahti","Vaasa","Rovaniemi","Lappeenranta","Seinäjoki","Joensuu"];
 const slug=s=>s.toLowerCase().replaceAll("ä","a").replaceAll("ö","o");
 const fmt=(v,n=1)=>v==null?"Not available":v.toFixed(n);
 const clamp=v=>Math.max(0,Math.min(1,v));
