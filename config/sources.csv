@@ -1,11 +1,11 @@
 source_id,provider,dataset,catalogue_url,access_status
 hel_foot,Helsinki,Building footprints,https://avoindata.suomi.fi/data/en_GB/dataset/helsingin-rakennukset,bounded live pilot passed; CC BY 4.0 confirmed
-hel_3d,Helsinki,City model,https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d,catalogue only
+hel_3d,Helsinki,City model,https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d,Open CC BY 4.0; Kalasatama 2019 pilot processed; broader coverage pending
 hel_planning,Helsinki,Zoning,https://avoindata.suomi.fi/data/en_GB/apiset/helsingin-kaupungin-wfs-palvelu,catalogue only
-nls_3d,NLS,Buildings 3D,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/buildings-3d,catalogue only
-nls_lidar05,NLS,LiDAR 0.5p,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-05-p,catalogue only
+nls_3d,NLS,Buildings 3D,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/buildings-3d,Open data; LoD2; currently limited example areas; acquisition pending
+nls_lidar05,NLS,LiDAR 0.5p,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-05-p,Open data; 0.5 points/m2; area coverage varies; acquisition pending
 nls_lidar5,NLS,LiDAR 5p,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/topographic-data-and-how-acquire-it,access and terms review
-nls_ortho,NLS,Orthophotos,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/orthophotos,catalogue only
+nls_ortho,NLS,Orthophotos,https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/orthophotos,Open data; nationwide; newest imagery typically 1-3 years old; acquisition pending
 nls_topo,NLS,Topographic data,https://www.maanmittauslaitos.fi/en/e-services/mapsite,catalogue only
 espoo_3d,Espoo,City model,https://kartat.espoo.fi/3D/index_en.html,catalogue only
 vantaa,Vantaa,Open data,https://www.vantaa.fi/en/city-and-decision-making/vantaa-information/statistics-and-research/open-data,catalogue only
@@ -19,12 +19,12 @@ marine,Fintraffic,Marine traffic,https://www.digitraffic.fi/en/,catalogue only
 transit,Fintraffic/HSL,Digitransit,https://digitransit.fi/en/,key and terms review
 hsl,HSL,Public transport,https://www.hsl.fi/en/hsl/open-data,catalogue only
 ttm,University of Helsinki,Travel time matrices,https://zenodo.org/records/11220980,licence review
-population,Statistics Finland,1km population,https://stat.fi/en/services/statistical-data-services/geographic-data/population-grid-data-1-km,catalogue only
+population,Statistics Finland,1km population,https://stat.fi/en/services/statistical-data-services/geographic-data/population-grid-data-1-km,1 km grid 2005 and 2010-2025; WFS available; acquisition pending
 grid,Statistics Finland,Grid Database,https://stat.fi/en/services/statistical-data-services/geographic-data/grid-database,ordered product
 hsy,HSY,SeutuData,https://www.hsy.fi/en/environmental-information/geographic-information/seutudata/,layer terms review
-noise,SYKE,Environmental noise maps,https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets,baseline not aircraft noise
-environment,SYKE,Protected areas and floods,https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets,catalogue only
-fmi,FMI,Weather and air quality,https://en.ilmatieteenlaitos.fi/open-data,catalogue only
+noise,SYKE,Environmental noise maps,https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets,Open 2022 environmental noise maps; baseline exposure only; not aircraft noise
+environment,SYKE,Protected areas and floods,https://www.syke.fi/en/environmental-data/downloadable-spatial-datasets,Open packages include protected areas and flood hazards; layer-specific ingestion pending
+fmi,FMI,Weather and air quality,https://en.ilmatieteenlaitos.fi/open-data,Open data WFS/WMS; weather and air-quality observations; ingestion pending
 fingrid,Fingrid,Electricity carbon intensity,https://data.fingrid.fi/en/datasets/265,key and terms review
 ais,Fintraffic AIS,Aeronautical information,https://www.ais.fi/en/aeronautical-information-products,access and validity review
 uas,Traficom,UAS zones,https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa,UAS only
