@@ -100,3 +100,34 @@ These are geometry measurements, not rooftop suitability, structural capacity or
 ### Back up to Allas
     rclone copy -P /scratch/project_2023200/openskyfi/standard/helsinki_kalasatama_citygml_2019 s3allas-project_2023200:project-2023200-openskyfi-standard/helsinki_kalasatama_citygml_2019
     rclone check /scratch/project_2023200/openskyfi/standard/helsinki_kalasatama_citygml_2019 s3allas-project_2023200:project-2023200-openskyfi-standard/helsinki_kalasatama_citygml_2019 --one-way
+
+
+## 6. Rooftop candidate geometry preparation
+
+This step creates one geometry-only screening unit per semantic CityGML RoofSurface. It is not a suitability model and does not infer a safe landing area.
+
+Run from the CPU login node after the CityGML extraction has completed:
+
+    cd /projappl/project_2023200/OpenSkyFI
+    git pull --ff-only
+    sbatch hpc/csc/roof_candidates.sbatch
+    squeue -u harism
+
+Inspect the completed job:
+
+    sacct -j JOBID --format=JobID,JobName,State,Elapsed,AllocCPUS,MaxRSS,ExitCode
+    cat /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019/summary.json
+
+Outputs are written to:
+
+    /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019/
+
+The GeoJSON contains one feature per semantic roof surface, with source identifiers, geometry completeness, roof plan area, available 3D area, median slope, source vintage and explicit missing-feature flags. It deliberately produces no suitability score.
+
+After the Allas credentials have been rotated and the project-specific remote has been reconfigured, create the features bucket and copy/verify the output:
+
+    module load allas
+    allas-conf project_2023200
+    rclone mkdir s3allas-project_2023200:project-2023200-openskyfi-features
+    rclone copy -P /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019 s3allas-project_2023200:project-2023200-openskyfi-features/kalasatama_roof_candidates_2019
+    rclone check /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019 s3allas-project_2023200:project-2023200-openskyfi-features/kalasatama_roof_candidates_2019 --one-way
