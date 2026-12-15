@@ -58,6 +58,14 @@ def test_extract_semantic_roofs_and_h3(tmp_path):
     assert manifest["counts"]["roof_surfaces"] == 2
     assert manifest["counts"]["roof_polygons"] == 2
     assert manifest["counts"]["exported_roof_polygons"] == 2
+    assert manifest["counts"]["exported_roof_polygons_3d"] == 2
+
+    roof_3d = json.loads((out / "roof_polygons_3d.geojson").read_text())
+    assert len(roof_3d["features"]) == 2
+    first_position = roof_3d["features"][0]["geometry"]["coordinates"][0][0]
+    assert len(first_position) == 3
+    assert first_position[2] == pytest.approx(10.0)
+    assert roof_3d["features"][0]["properties"]["vertical_crs"] == "N2000"
 
     surfaces = [json.loads(line) for line in (out / "roof_surfaces.jsonl").read_text().splitlines()]
     assert len(surfaces) == 2
