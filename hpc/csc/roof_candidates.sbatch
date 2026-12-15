@@ -20,5 +20,6 @@ OUTPUT=/scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_20
 mkdir -p "$(dirname "$OUTPUT")"
 
 python -m openskyfi.candidates --input-dir "$INPUT" --output-dir "$OUTPUT"
-echo "Candidate outputs:"
+python -m openskyfi.validate_candidates --input-dir "$OUTPUT" --output-dir "$OUTPUT"
+echo "Candidate outputs and QA report:"
 ls -lh "$OUTPUT"
