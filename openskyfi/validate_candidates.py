@@ -80,6 +80,7 @@ def validate_roof_candidates(input_dir: str | Path, output_dir: str | Path) -> d
     missing_feature_counts = Counter()
     joined_polygon_total = 0
     polygon_total = 0
+    valid_polygon_total = 0
     geometry_completeness_values: list[float] = []
 
     for index, feature in enumerate(features):
@@ -102,11 +103,21 @@ def validate_roof_candidates(input_dir: str | Path, output_dir: str | Path) -> d
             errors.append(f"{candidate_id}: operational_approval must be false")
 
         polygon_count = int(props.get("polygon_count") or 0)
+        if "valid_polygon_count" not in props:
+            errors.append(f"{candidate_id}: missing valid_polygon_count")
+        valid_count = int(props.get("valid_polygon_count") or 0)
         joined_count = int(props.get("joined_polygon_count") or 0)
+
         polygon_total += polygon_count
+        valid_polygon_total += valid_count
         joined_polygon_total += joined_count
-        if joined_count > polygon_count:
-            errors.append(f"{candidate_id}: joined polygons exceed source polygon count")
+
+        if min(polygon_count, valid_count, joined_count) < 0:
+            errors.append(f"{candidate_id}: polygon counts cannot be negative")
+        if valid_count > polygon_count:
+            errors.append(f"{candidate_id}: valid polygons exceed source polygon count")
+        if joined_count > valid_count:
+            errors.append(f"{candidate_id}: joined polygons exceed valid source polygon count")
         completeness = props.get("geometry_completeness")
         if completeness is not None:
             try:
@@ -202,8 +213,11 @@ def validate_roof_candidates(input_dir: str | Path, output_dir: str | Path) -> d
         errors.append("Duplicate roof_surface_key values in GeoJSON")
     if joined_polygon_total != source_summary.get("joined_polygon_count"):
         errors.append("Joined polygon total differs from source summary")
-    if polygon_total != source_summary.get("joined_polygon_count"):
-        errors.append("Source polygon total differs from joined polygon total")
+    if valid_polygon_total != joined_polygon_total:
+        errors.append(
+            "Valid source polygon total differs from joined polygon total "
+            f"({valid_polygon_total} valid, {joined_polygon_total} joined)"
+        )
     if valid_geometry_count != source_summary.get("candidates_with_geometry"):
         errors.append("Valid geometry count differs from source summary")
     if len(missing_geometry_ids) != source_summary.get("candidates_without_geometry"):
@@ -242,6 +256,13 @@ def validate_roof_candidates(input_dir: str | Path, output_dir: str | Path) -> d
         "geometry_types": dict(geometry_types),
         "wgs84_bounds_lonlat": coordinate_bounds,
         "source_polygon_count": polygon_total,
+        "valid_source_polygon_count": valid_polygon_total,
+        "unparsed_or_invalid_source_polygon_count": max(
+            polygon_total - valid_polygon_total, 0
+        ),
+        "valid_but_unjoined_polygon_count": max(
+            valid_polygon_total - joined_polygon_total, 0
+        ),
         "joined_polygon_count": joined_polygon_total,
         "roof_plan_area_m2_quantiles": {
             "p05": _quantile(areas, 0.05),
