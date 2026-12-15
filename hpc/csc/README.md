@@ -131,3 +131,19 @@ After the Allas credentials have been rotated and the project-specific remote ha
     rclone mkdir s3allas-project_2023200:project-2023200-openskyfi-features
     rclone copy -P /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019 s3allas-project_2023200:project-2023200-openskyfi-features/kalasatama_roof_candidates_2019
     rclone check /scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019 s3allas-project_2023200:project-2023200-openskyfi-features/kalasatama_roof_candidates_2019 --one-way
+
+
+## 7. Validate the generated rooftop screening units
+
+After the candidate-generation job, the same output can be checked without repeating geometry extraction:
+
+    module load python-geo
+    export CW_FORCE_CONDA_ACTIVATE=1
+    source /projappl/project_2023200/openskyfi-venv-cpu/bin/activate
+    cd /projappl/project_2023200/OpenSkyFI
+
+    OUT=/scratch/project_2023200/openskyfi/features/kalasatama_roof_candidates_2019
+    python -m openskyfi.validate_candidates --input-dir "$OUT" --output-dir "$OUT"
+    cat "$OUT/qa_report.json"
+
+The validator checks GeoJSON and JSONL agreement, unique IDs, geometry validity, Finland/WGS84 bounds, centroid consistency, area/slope ranges, provenance and summary counts. Two missing geometries are reported as unresolved warnings, not silently discarded. A passed geometry QA report does not mean a candidate is suitable or approved.
