@@ -77,6 +77,9 @@ def test_builds_roof_surface_units_and_preserves_unknowns(tmp_path):
     assert candidates["roof-a"]["properties"]["geometry_state"] == "complete_2d_geometry"
     assert candidates["roof-a"]["properties"]["operational_approval"] is False
     assert candidates["roof-b"]["geometry"] is None
+    assert candidates["roof-b"]["properties"]["roof_plan_area_m2"] is None
+    assert "roof_plan_area_m2" in candidates["roof-b"]["properties"]["missing_features"]
     assert "roof_surface_area_3d_m2" in candidates["roof-b"]["properties"]["missing_features"]
+    assert "zero_roof_plan_area_treated_as_unknown" in candidates["roof-b"]["properties"]["measurement_quality_flags"]
     assert candidates["roof-b"]["properties"]["site_assessment_status"] == "not_assessed"
     assert "score" not in candidates["roof-a"]["properties"]
