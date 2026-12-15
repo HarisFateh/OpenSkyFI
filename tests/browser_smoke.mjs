@@ -33,6 +33,12 @@ try{
  await page.locator("#hexExport").click();
  const dl=await downloadPromise;
  assert.match(dl.suggestedFilename(),/oulu-h3-r9-demo\.geojson/);
+ await page.locator("#city3d canvas").waitFor({timeout:30000});
+ assert.match(await page.locator("#viewerDataBadge").innerText(),/ILLUSTRATIVE|CITY OF HELSINKI/);
+ await page.locator("#flightPlay").click();
+ assert.equal(await page.locator("#flightPlay").innerText(),"Pause flight");
+ await page.locator("#flightReset").click();
+ assert.equal(await page.locator("#flightPlay").innerText(),"Play flight");
  if(errors.length)throw Error("Browser errors: "+errors.join("; "));
  console.log("Site browser smoke passed: H3 grid, city switch, observed/unassessed, emissions, weight controls, entropy and export");
 }finally{
