@@ -132,3 +132,18 @@ Do not run heavy processing on login nodes. Use Slurm jobs, record resource requ
 ## Security and publication
 
 Never commit credentials, API keys, Allas secrets, private raw datasets or restricted infrastructure details. Allas buckets remain private by default. Public releases are a separate rights and privacy review. The code licence does not grant rights to third-party source data.
+
+
+## Priority public data sources checked for the first Finland pilot
+
+The following official catalogue pages confirm useful public data access, but each dataset still needs a scoped download, coverage check, licence/provenance manifest and quality assessment before it is treated as integrated:
+
+- **NLS orthophotos:** nationwide aerial-photo coverage; the newest imagery is typically 1–3 years old and the product is open data. Use the image-year index and select matching acquisition dates for training labels where possible.
+- **NLS LiDAR 0.5 p/m²:** open point-cloud data, with coverage varying by area. Check the coverage map before selecting the pilot AOI.
+- **NLS 3D buildings:** open LoD2 building surfaces with semantic surface information, but currently only in selected example areas.
+- **City of Helsinki 3D:** CC BY 4.0 urban model and direct CityGML downloads; keep the 2019 Kalasatama sample clearly separated from newer citywide sources.
+- **SYKE:** open downloadable geospatial packages include 2022 environmental noise maps, protected areas and flood-hazard layers. Environmental noise is a baseline exposure layer, not eVTOL aircraft noise.
+- **Statistics Finland:** 1 km population grid with historical years through 2025 and WFS access; consider privacy and aggregation limitations before joining.
+- **Finnish Meteorological Institute:** open machine-readable weather and air-quality data through WFS/WMS and observation downloads.
+
+The first acquisition batch should focus on a bounded Helsinki/Espoo/Vantaa pilot AOI. Do not download nationwide imagery or point clouds until the AOI, product year, source terms, expected size and processing plan are documented.
