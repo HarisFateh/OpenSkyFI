@@ -96,6 +96,9 @@ Do not run heavy processing on login nodes. Use Slurm jobs, record resource requ
 - Extend the existing bounded Helsinki footprint pilot.
 - Process the Kalasatama 2019 CityGML source and retain geometry QA flags.
 - **Completed on Roihu:** generated 13,437 semantic roof-surface screening units from 19,450 source polygons; 13,435 units have geometry, while two remain explicitly unresolved. This is geometry preparation, not site suitability.
+- **Next feature-store stage:** aggregate roof surfaces by the root `building_key` into building-level roof screening units. Preserve the union of available roof polygons as roof geometry only (not a building footprint), retain partial/unavailable geometry states, and report measurement coverage for every building.
+- Zero-valued area placeholders on unresolved surfaces are treated as unknown (`null`), not as measured zero area. Original source-native records remain unchanged for provenance.
+- Building-level vector aggregation and geometry unions remain CPU-first; reserve GH200 GPU time for raster/image inference and workloads that demonstrate a benchmarked acceleration.
 - Acquire rights-cleared elevation / orthophoto data for a bounded pilot area.
 - Derive building, roof, terrain and H3 features with explicit coverage polygons.
 - Export GeoParquet tables and a compact web preview.
