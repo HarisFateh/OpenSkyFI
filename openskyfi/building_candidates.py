@@ -269,22 +269,6 @@ def build_building_roof_candidates(
                 if plan_area is not None:
                     area_weighted_slopes.append((slope, plan_area))
 
-        for field in ("roof_plan_area_m2", "roof_surface_area_3d_m2", "median_roof_slope_deg"):
-            missing_count = sum(
-                1
-                for _, props, _ in items
-                if (
-                    _positive_area(props.get(field), field, str(props["candidate_id"])) is None
-                    if field != "median_roof_slope_deg"
-                    else _valid_slope(props.get(field), str(props["candidate_id"])) is None
-                )
-            )
-            global_missing_measurements[field] += 0
-            if missing_count:
-                # The per-building counts are included below; this branch is intentionally
-                # only used to retain a clear, explicit missing-evidence state.
-                pass
-
         plan_area_sum = sum(plan_areas) if plan_areas else None
         surface_area_sum = sum(surface_areas) if surface_areas else None
         slope_weight = sum(weight for _, weight in area_weighted_slopes)
