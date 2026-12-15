@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from shapely.geometry import mapping, shape
@@ -40,6 +41,21 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def positive_measurement(value, field: str, surface_key: str):
+    """Return a positive finite area; zero means unavailable, not zero area."""
+    if value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"{surface_key}: non-numeric {field}") from error
+    if not math.isfinite(number) or number < 0:
+        raise ValueError(f"{surface_key}: invalid {field}")
+    if number == 0:
+        return None
+    return round(number, 3)
 
 
 def build_roof_surface_candidates(input_dir: str | Path, output_dir: str | Path) -> dict:
@@ -130,10 +146,31 @@ def build_roof_surface_candidates(input_dir: str | Path, output_dir: str | Path)
         else:
             without_geometry += 1
 
+        roof_plan_area = positive_measurement(
+            row.get("roof_plan_area_m2"), "roof_plan_area_m2", surface_key
+        )
+        roof_surface_area_3d = positive_measurement(
+            row.get("roof_surface_area_3d_m2"), "roof_surface_area_3d_m2", surface_key
+        )
+        roof_slope = row.get("median_roof_slope_deg")
+
         missing_features = []
-        for field in ("roof_plan_area_m2", "roof_surface_area_3d_m2", "median_roof_slope_deg"):
-            if row.get(field) is None:
+        measurement_quality_flags = []
+        for field, value in (
+            ("roof_plan_area_m2", roof_plan_area),
+            ("roof_surface_area_3d_m2", roof_surface_area_3d),
+            ("median_roof_slope_deg", roof_slope),
+        ):
+            if value is None:
                 missing_features.append(field)
+        if row.get("roof_plan_area_m2") == 0:
+            measurement_quality_flags.append(
+                "zero_roof_plan_area_treated_as_unknown"
+            )
+        if row.get("roof_surface_area_3d_m2") == 0:
+            measurement_quality_flags.append(
+                "zero_roof_surface_area_3d_treated_as_unknown"
+            )
 
         geometry_state = (
             "complete_2d_geometry"
@@ -157,10 +194,11 @@ def build_roof_surface_candidates(input_dir: str | Path, output_dir: str | Path)
             "geometry_completeness": round(len(matches) / polygon_count, 6) if polygon_count else None,
             "geometry_state": geometry_state,
             "geometry_issue": geometry_issue,
-            "roof_plan_area_m2": row.get("roof_plan_area_m2"),
-            "roof_surface_area_3d_m2": row.get("roof_surface_area_3d_m2"),
-            "median_roof_slope_deg": row.get("median_roof_slope_deg"),
+            "roof_plan_area_m2": roof_plan_area,
+            "roof_surface_area_3d_m2": roof_surface_area_3d,
+            "median_roof_slope_deg": roof_slope,
             "missing_features": missing_features,
+            "measurement_quality_flags": measurement_quality_flags,
             "geometry_origin": "semantic_CityGML_RoofSurface",
             "data_origin": "real_derived_CityGML_roof_geometry",
             "source_vintage": manifest.get("source_vintage"),
