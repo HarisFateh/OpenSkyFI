@@ -12,5 +12,6 @@ dev = ["pytest>=7"]
 [project.scripts]
 openskyfi = "openskyfi.cli:main"
 openskyfi-validate-roof-candidates = "openskyfi.validate_candidates:main"
+openskyfi-build-building-roof-candidates = "openskyfi.building_candidates:main"
 [tool.setuptools.packages.find]
 include = ["openskyfi*"]
