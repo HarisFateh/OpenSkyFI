@@ -12,7 +12,7 @@ test -d "${APP}" && test -d "/scratch/${PROJECT}" || {
   echo "CSC project application/scratch area missing. Check csc-workspaces."; exit 2;
 }
 
-mkdir -p "${SCR}"/{logs,runs,raw,standard,models,exports,staging}
+mkdir -p "${SCR}"/{logs,runs,raw,standard,features,models,exports,staging}
 cd "${APP}"
 
 if [[ -d "${REPO}/.git" ]]; then
