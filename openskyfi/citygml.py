@@ -133,6 +133,17 @@ def polygon_source_bounds(polygon: ET.Element):
     return [min(xs), min(ys), min(zs), max(xs), max(ys), max(zs)]
 
 
+def ring_to_wgs84_3d(ring: list[tuple], transformer: Transformer):
+    """Transform horizontal coordinates while preserving N2000 elevations."""
+    coordinates = []
+    for x, y, z in ring:
+        if z is None:
+            return None
+        lon, lat = transformer.transform(x, y)
+        coordinates.append((lon, lat, z))
+    return coordinates
+
+
 def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
                     h3_resolutions: tuple[int, ...], planarity_tolerance_m: float):
     exterior = next(
@@ -182,6 +193,7 @@ def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
             "z_max_m": max(z_values) if z_values else None,
             "centroid_lon": None, "centroid_lat": None,
             "h3_cells": {}, "geometry_wgs84": None,
+            "geometry_wgs84_3d": None,
         }
 
     plan_area = float(polygon_xy.area)
@@ -228,6 +240,13 @@ def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
     if not (math.isfinite(lon) and math.isfinite(lat) and -180 <= lon <= 180 and -90 <= lat <= 90):
         raise ValueError("polygon centroid transforms outside valid WGS84 longitude/latitude")
     wgs84 = transform_geometry(transformer.transform, polygon_xy)
+    wgs84_3d = None
+    if z_values:
+        rings_3d = [ring_to_wgs84_3d(ring, transformer) for ring in [outer, *holes]]
+        if all(ring is not None for ring in rings_3d):
+            polygon_3d = Polygon(rings_3d[0], rings_3d[1:])
+            if not polygon_3d.is_empty and polygon_3d.is_valid:
+                wgs84_3d = mapping(polygon_3d)
     cells = {
         str(resolution): h3.latlng_to_cell(lat, lon, resolution)
         for resolution in h3_resolutions
@@ -244,6 +263,7 @@ def polygon_metrics(polygon: ET.Element, transformer: Transformer, *,
         "centroid_lon": lon, "centroid_lat": lat,
         "h3_cells": cells,
         "geometry_wgs84": mapping(wgs84),
+        "geometry_wgs84_3d": wgs84_3d,
     }
 
 
@@ -321,18 +341,27 @@ def extract_citygml(
     parse_error_samples = []
     roof_bounds = [math.inf, math.inf, math.inf, -math.inf, -math.inf, -math.inf]
     feature_path = output / "roof_polygons.geojson"
+    feature_3d_path = output / "roof_polygons_3d.geojson"
     feature_stream = feature_path.open("w", encoding="utf-8")
+    feature_3d_stream = feature_3d_path.open("w", encoding="utf-8")
     feature_stream.write('{"type":"FeatureCollection","name":"OpenSkyFI Helsinki roof polygons","features":[\n')
+    feature_3d_stream.write('{"type":"FeatureCollection","name":"OpenSkyFI Helsinki 3D roof polygons","features":[\n')
     first_feature = True
+    first_feature_3d = True
     member_index = 0
     unit_sequence = 0
 
-    def emit_feature(feature):
-        nonlocal first_feature
-        if not first_feature:
-            feature_stream.write(",\n")
-        json.dump(feature, feature_stream, ensure_ascii=False, allow_nan=False)
-        first_feature = False
+    def emit_feature(feature, three_d=False):
+        nonlocal first_feature, first_feature_3d
+        stream = feature_3d_stream if three_d else feature_stream
+        first = first_feature_3d if three_d else first_feature
+        if not first:
+            stream.write(",\n")
+        json.dump(feature, stream, ensure_ascii=False, allow_nan=False)
+        if three_d:
+            first_feature_3d = False
+        else:
+            first_feature = False
 
     def process_unit(unit, parent_key, root_building_key, current_member):
         nonlocal unit_sequence
@@ -405,6 +434,7 @@ def extract_citygml(
                         "z_min_m": None, "z_max_m": None,
                         "centroid_lon": None, "centroid_lat": None,
                         "h3_cells": {}, "geometry_wgs84": None,
+                        "geometry_wgs84_3d": None,
                         "error": str(error),
                     }
                     ext = None
@@ -471,6 +501,13 @@ def extract_citygml(
                         "properties": properties,
                     })
                     counts["exported_roof_polygons"] += 1
+                if metrics.get("geometry_wgs84_3d") is not None:
+                    emit_feature({
+                        "type": "Feature", "id": polygon_key,
+                        "geometry": metrics["geometry_wgs84_3d"],
+                        "properties": properties,
+                    }, three_d=True)
+                    counts["exported_roof_polygons_3d"] += 1
 
                 if metrics["centroid_lon"] is not None:
                     for resolution in h3_resolutions:
@@ -548,6 +585,8 @@ def extract_citygml(
     finally:
         feature_stream.write("\n]}\n")
         feature_stream.close()
+        feature_3d_stream.write("\n]}\n")
+        feature_3d_stream.close()
 
     normalized_srs = {normalize_srs_name(name) for name in source_srs_names}
     for observed in normalized_srs:
@@ -637,6 +676,7 @@ def extract_citygml(
             "roof_surfaces": len(surface_rows),
             "roof_polygons": counts["roof_polygons"],
             "exported_roof_polygons": counts["exported_roof_polygons"],
+            "exported_roof_polygons_3d": counts["exported_roof_polygons_3d"],
             "invalid_or_unparsed_roof_polygons": counts["invalid_or_unparsed_roof_polygons"],
             "non_planar_roof_polygons": counts["non_planar_roof_polygons"],
             "roof_polygons_without_z": counts["roof_polygons_without_z"],
@@ -653,13 +693,15 @@ def extract_citygml(
         "h3_outputs": h3_outputs,
         "outputs": [
             "buildings.jsonl", "roof_surfaces.jsonl", "roof_polygons.geojson",
+            "roof_polygons_3d.geojson",
             *[f"h3_roof_metrics_r{resolution}.json" for resolution in h3_resolutions],
         ],
         "limitations": [
             "This is a 2019 Kalasatama pilot, not a current citywide inventory.",
             "Roof geometry does not establish structural load capacity or safe landing area.",
             "Airspace, obstacle clearance, ownership, access, noise and regulatory checks are separate.",
-            "GeoJSON geometry is 2D WGS84; source vertical elevations are retained as N2000 properties.",
+            "roof_polygons.geojson is 2D WGS84 for broad compatibility; roof_polygons_3d.geojson preserves N2000 elevations as third coordinates.",
+            "The 3D export contains semantic roof surfaces, not complete building solids.",
             "Building-part identifiers and missing or duplicate source IDs are preserved and flagged.",
         ],
         "operational_approval": False,

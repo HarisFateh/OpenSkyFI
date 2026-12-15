@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">OpenSkyFI urban aviation digital twin</title><desc id="desc">Conceptual isometric city scene with rooftop analysis, H3 grid and an eVTOL route.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#081521"/><stop offset="1" stop-color="#15384a"/></linearGradient>
+ <linearGradient id="water" x2="1" y2="1"><stop stop-color="#0b344b"/><stop offset="1" stop-color="#071b2b"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#4ce0c0"/><stop offset="1" stop-color="#1b796f"/></linearGradient>
+ <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#78a9bb" stroke-opacity=".14" stroke-width="1"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<path d="M0 640 1600 310V900H0Z" fill="url(#water)" opacity=".92"/>
+<path d="M0 690 1600 360M0 770 1600 440M0 850 1600 520" stroke="#3b8fa0" stroke-opacity=".18" stroke-width="2"/>
+<g opacity=".55" fill="none" stroke="#5bd9c3" stroke-width="2">
+ <path d="M75 220 165 168 255 220 165 272Z M255 325 345 273 435 325 345 377Z M435 220 525 168 615 220 525 272Z M615 325 705 273 795 325 705 377Z M795 220 885 168 975 220 885 272Z M975 325 1065 273 1155 325 1065 377Z M1155 220 1245 168 1335 220 1245 272Z"/>
+ <path d="M75 220 165 272 255 220M255 325 345 377 435 325M435 220 525 272 615 220M615 325 705 377 795 325M795 220 885 272 975 220M975 325 1065 377 1155 325M1155 220 1245 272 1335 220"/>
+</g>
+<g stroke="#456a7c" stroke-width="2">
+ <g transform="translate(90 420)">
+  <path d="M0 120 130 45 255 116 125 193Z" fill="#163a4b"/><path d="M0 120V-40L130-115V45Z" fill="#204b5d"/><path d="M130-115 255-44V116L130 45Z" fill="#102c3c"/><path d="M0-40 130-115 255-44 125 34Z" fill="url(#roof)" stroke="#6fe1bd"/>
+  <path d="M24 94V-22M48 108V-36M72 121V-50M96 137V-66M150 31V-88M178 57V-73M207 74V-58" stroke="#8ab5c2" stroke-opacity=".45"/>
+ </g>
+ <g transform="translate(390 305)">
+  <path d="M0 160 145 77 280 153 135 239Z" fill="#153849"/><path d="M0 160V-65L145-148V77Z" fill="#255365"/><path d="M145-148 280-72V153L145 77Z" fill="#102e40"/><path d="M0-65 145-148 280-72 135 11Z" fill="url(#roof)" stroke="#6fe1bd"/>
+  <path d="M25 145V-50M52 161V-65M80 177V-81M108 194V-97M166 64V-123M197 82V-107M230 102V-90" stroke="#8ab5c2" stroke-opacity=".5"/>
+ </g>
+ <g transform="translate(730 405)">
+  <path d="M0 118 130 44 260 116 130 192Z" fill="#163a4b"/><path d="M0 118V-55L130-129V44Z" fill="#204b5d"/><path d="M130-129 260-56V116L130 44Z" fill="#102c3c"/><path d="M0-55 130-129 260-56 130 20Z" fill="url(#roof)" stroke="#6fe1bd"/>
+  <path d="M25 104V-40M52 119V-54M78 133V-69M105 148V-83M155 30V-108M184 47V-94M215 64V-78" stroke="#8ab5c2" stroke-opacity=".45"/>
+ </g>
+ <g transform="translate(1070 300)">
+  <path d="M0 155 140 74 280 151 140 232Z" fill="#153849"/><path d="M0 155V-55L140-136V74Z" fill="#255365"/><path d="M140-136 280-58V151L140 74Z" fill="#102e40"/><path d="M0-55 140-136 280-58 140 21Z" fill="url(#roof)" stroke="#6fe1bd"/>
+  <path d="M24 141V-40M52 157V-56M80 174V-72M108 190V-88M166 62V-110M198 80V-94M230 98V-78" stroke="#8ab5c2" stroke-opacity=".5"/>
+ </g>
+</g>
+<g fill="none" stroke="#66e5c4" stroke-width="3" opacity=".8"><path d="M220 570 430 440 820 470 1195 360" stroke-dasharray="10 13"/><path d="M220 570 430 440 820 470 1195 360" stroke-width="12" opacity=".15" filter="url(#glow)"/></g>
+<g filter="url(#glow)"><circle cx="220" cy="570" r="20" fill="#6fe1bd" fill-opacity=".12" stroke="#6fe1bd" stroke-width="4"/><circle cx="220" cy="570" r="6" fill="#6fe1bd"/><circle cx="1195" cy="360" r="20" fill="#6fe1bd" fill-opacity=".12" stroke="#6fe1bd" stroke-width="4"/><circle cx="1195" cy="360" r="6" fill="#6fe1bd"/></g>
+<g transform="translate(810 300)" filter="url(#glow)" fill="#eff9fb" stroke="#9cd4d7" stroke-width="3"><path d="M-78 0Q-90-12-72-19L-12-29 28-17 68-10Q88-5 72 8L20 20-30 19Z"/><path d="M-10-25-32-66Q-37-79-20-79L0-28 40-75Q50-84 61-74L24-17Z" fill="#dbecef"/><path d="M-48-13-86-44Q-98-55-88-64L-36-24M45-12 88-45Q100-54 106-42L57-6" fill="none"/><circle cx="-64" cy="-46" r="14" fill="none"/><circle cx="50" cy="-64" r="14" fill="none"/><circle cx="-82" cy="-58" r="14" fill="none"/><circle cx="95" cy="-48" r="14" fill="none"/></g>
+<g fill="#eaf4f5" font-family="Arial,sans-serif"><text x="84" y="92" font-size="24" letter-spacing="7" fill="#6fe1bd">OPENSKYFI · FINLAND</text><text x="80" y="160" font-size="64" font-weight="700">URBAN AIR MOBILITY</text><text x="84" y="202" font-size="25" fill="#a9bfcc" letter-spacing="4">GEOSPATIAL DIGITAL TWIN</text><text x="84" y="835" font-size="18" fill="#9ab4c0" letter-spacing="2">CONCEPTUAL COVER ART · INTERACTIVE RESEARCH VIEWER IN THE WEBSITE</text></g>
+</svg>

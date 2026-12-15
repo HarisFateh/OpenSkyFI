@@ -1,8 +1,38 @@
 # OpenSkyFI
-A nationwide, AI-powered, three-dimensional geospatial intelligence platform for assessing the feasibility, environmental impact, economic viability and infrastructure requirements of future urban aviation in Finland.
+
+![OpenSkyFI urban air mobility digital twin](docs/assets/openskyfi-digital-twin.svg)
+
+**A nationwide, evidence-led geospatial intelligence platform for assessing the feasibility, environmental impact, economic viability and infrastructure requirements of future urban aviation in Finland.**
+
+[Open the interactive research website](https://harisfateh.github.io/OpenSkyFI/) · [Explore the source code](https://github.com/HarisFateh/OpenSkyFI)
 
 ## Development status
-Research prototype v0.2.0-dev. Implements bounded Helsinki building data acquisition, source manifests, footprint metrics, uncertainty-aware feasibility screening, and energy/noise mathematical utilities. No site is certified or approved; no trained model or real-world suitability labels are supplied. Footprints are not roof surfaces.
+Research prototype v0.3.0-dev. Implements bounded Helsinki building data acquisition, semantic CityGML roof extraction, 2D and 3D roof GeoJSON, H3 roof metrics, uncertainty-aware feasibility screening, and energy/noise mathematical utilities. The website includes a Three.js 3D roof viewer and an illustrative eVTOL route animation. No site is certified or approved; no trained model or real-world suitability labels are supplied. Roof surfaces are not complete building solids.
+
+
+## 3D digital twin and route demonstration
+
+The research website includes an interactive Three.js scene with:
+
+- 3D roof-surface rendering from the City of Helsinki Kalasatama CityGML pilot.
+- Roof inspection with building/roof identifiers, plan area, slope and N2000 elevation.
+- Slope/elevation colour modes, camera controls and an animated illustrative eVTOL route.
+- A clearly labelled synthetic fallback scene until the browser-sized real-data preview is published.
+
+**Important data boundary:** the source dataset is a 2019 Kalasatama pilot, not a current citywide inventory. The 3D export contains semantic roof surfaces, not complete building solids. The route animation is a visual demonstration, not a flight dynamics model, route optimisation result, navigation aid or flight plan. Structural capacity, access, obstacle clearance, airspace, noise and regulatory checks remain separate.
+
+### Build the browser-sized 3D sample on CSC Roihu
+
+After running the updated CityGML extraction, create a compact sample for GitHub Pages:
+
+\`\`\`bash
+python scripts/build_citygml_3d_preview.py \\
+  --input /scratch/project_2023200/openskyfi/standard/helsinki_kalasatama_citygml_2019/roof_polygons_3d.geojson \\
+  --output docs/data/kalasatama_roofs_preview_3d.geojson \\
+  --max-features 600
+\`\`\`
+
+The sample preserves 3D coordinates and carries City of Helsinki attribution and CC BY 4.0 provenance. Review the generated file size and applicable source terms before publishing. Then commit the generated preview to the \`docs/data/\` folder and push it to the repository. Until that file is published, the website deliberately displays the labelled synthetic fallback.
 
 ## Quickstart
 ```bash
