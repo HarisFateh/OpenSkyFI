@@ -15,7 +15,7 @@ if ! rclone listremotes | grep -Fxq "${REMOTE}:"; then
 fi
 
 # Namespaced, private-by-default buckets. Create does not change public policy.
-for BUCKET in raw standard runs models; do
+for BUCKET in raw standard features models runs exports; do
   rclone mkdir "${REMOTE}:${PREFIX}-${BUCKET}"
 done
 
