@@ -13,3 +13,5 @@ dev = ["pytest>=7"]
 openskyfi = "openskyfi.cli:main"
 [tool.setuptools.packages.find]
 include = ["openskyfi*"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

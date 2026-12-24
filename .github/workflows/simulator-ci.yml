@@ -1,0 +1,19 @@
+name: Simulator CI
+on:
+  push:
+    paths: ['simulator/**', '.github/workflows/simulator-ci.yml']
+  pull_request:
+    paths: ['simulator/**', '.github/workflows/simulator-ci.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install './simulator[dev]'
+      - run: cd simulator && python -m pytest -q
+      - run: openskysim site site-check

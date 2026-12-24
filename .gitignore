@@ -12,3 +12,4 @@ outputs/
 *.tif
 *.gpkg
 *.parquet
+build/

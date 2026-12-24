@@ -6,6 +6,10 @@
 
 [Open the interactive research website](https://harisfateh.github.io/OpenSkyFI/) · [Explore the source code](https://github.com/HarisFateh/OpenSkyFI)
 
+## Traffic simulator
+
+[`simulator/`](simulator/README.md) holds OpenSkySim, an open-source urban air mobility traffic simulator with a 3D view of central Helsinki. It models vertiports, wind, battery use and separation, and accepts your own flight controllers.
+
 ## Development status
 Research prototype v0.3.0-dev. Implements bounded Helsinki building data acquisition, semantic CityGML roof extraction, 2D and 3D roof GeoJSON, H3 roof metrics, uncertainty-aware feasibility screening, and energy/noise mathematical utilities. The website includes a Three.js 3D roof viewer and an illustrative eVTOL route animation. No site is certified or approved; no trained model or real-world suitability labels are supplied. Roof surfaces are not complete building solids.
 

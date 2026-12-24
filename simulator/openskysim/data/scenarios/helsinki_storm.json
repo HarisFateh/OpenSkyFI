@@ -1,0 +1,13 @@
+{
+  "extends": "helsinki_calm",
+  "title": "Storm",
+  "summary": "A front crosses the city. Departures stop at the wind limit and airborne traffic still has to land.",
+  "weather": [
+    {"t": 0, "wind": 6, "from_deg": 200, "gust": 9, "temp": 3, "visibility": 15000},
+    {"t": 360, "wind": 9, "from_deg": 215, "gust": 14, "temp": 2, "visibility": 8000},
+    {"t": 540, "wind": 15, "from_deg": 250, "gust": 23, "temp": 0, "visibility": 1200},
+    {"t": 840, "wind": 15, "from_deg": 260, "gust": 23, "temp": -1, "visibility": 1200},
+    {"t": 1020, "wind": 9, "from_deg": 285, "gust": 14, "temp": -2, "visibility": 10000},
+    {"t": 1200, "wind": 7, "from_deg": 290, "gust": 11, "temp": -2, "visibility": 20000}
+  ]
+}

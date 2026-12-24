@@ -1,0 +1,26 @@
+{
+  "title": "Calm day",
+  "summary": "The average Helsinki wind, from the south-west.",
+  "world": "helsinki",
+  "duration": 1200,
+  "dt": 0.25,
+  "seed": 7,
+  "vertiports": [
+    {"id": "RAU", "name": "Railway Square", "x": -22, "y": -36, "stands": 5, "heading": 2},
+    {"id": "ETE", "name": "South Harbour", "x": 610, "y": -560, "stands": 5, "heading": 80},
+    {"id": "SOR", "name": "Sörnäinen", "x": 1085, "y": 1300, "stands": 4, "heading": 60},
+    {"id": "PAS", "name": "Pasila", "x": -580, "y": 2900, "stands": 5},
+    {"id": "LAN", "name": "West Harbour", "x": -1600, "y": -2300, "stands": 5, "heading": 30}
+  ],
+  "zones": [
+    {"name": "Quiet zone (example)", "x": 80, "y": 400, "radius": 190}
+  ],
+  "fleet": {"RAU": 3, "ETE": 2, "SOR": 2, "PAS": 3, "LAN": 3},
+  "demand_per_hour": 80,
+  "layers": [120, 150, 180, 210],
+  "separation": {"horizontal": 150, "vertical": 25},
+  "limits": {"wind": 12, "gust": 17, "visibility": 1500, "reserve_soc": 0.2},
+  "weather": [
+    {"t": 0, "wind": 4.1, "from_deg": 235, "gust": 7.7, "temp": 8, "visibility": 20000}
+  ]
+}

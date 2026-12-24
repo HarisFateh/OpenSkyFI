@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Helsinki air traffic simulator</title>
+<meta name="claude:search" content="A 3D urban air mobility simulator over central Helsinki. Watch electric air taxis take off, avoid each other, hold and land between vertiports in calm, windy and storm weather. Full-screen 3D city map with a timeline, an aircraft panel and weather readings, like a flight tracker crossed with a traffic simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="view" aria-label="3D view of aircraft over Helsinki"></div>
+<div id="tags" aria-hidden="true"></div>
+
+<header class="card" id="top">
+  <h1>Helsinki air traffic</h1>
+  <div id="runs" role="group" aria-label="Weather scenario"></div>
+  <p id="summary"></p>
+</header>
+
+<aside class="card" id="side">
+  <section id="weather">
+    <svg viewBox="-32 -32 64 64" id="compass" role="img" aria-label="Wind direction"><circle r="29"/><text y="-19">N</text><g id="needle"><path d="M0-15 7 11 0 6-7 11Z"/></g></svg>
+    <div><strong id="wind"></strong><span id="sky"></span></div>
+  </section>
+  <p id="stop" hidden>Departures stopped by weather</p>
+  <section id="detail" hidden>
+    <button id="close" aria-label="Close details">×</button>
+    <h2 id="acName"></h2><p id="acDoing"></p>
+    <dl><dt>Height</dt><dd id="acZ"></dd><dt>Ground speed</dt><dd id="acV"></dd><dt>Power</dt><dd id="acP"></dd><dt>Battery</dt><dd id="acS"></dd></dl>
+    <div class="bar"><i id="acBar"></i></div>
+    <button id="follow">Follow in 3D</button>
+  </section>
+  <section id="board"><h2>Vertiports</h2><ul id="ports"></ul></section>
+  <p id="score"></p>
+  <section id="live" hidden>
+    <h2>Change the weather</h2>
+    <label for="sWind">Wind <output id="oWind"></output></label><input type="range" id="sWind" min="0" max="25" step="0.5">
+    <label for="sDir">From <output id="oDir"></output></label><input type="range" id="sDir" min="0" max="355" step="5">
+    <label for="sVis">Visibility <output id="oVis"></output></label><input type="range" id="sVis" min="500" max="20000" step="500">
+    <button id="auto">Back to the scenario's weather</button>
+    <h2>Send a flight</h2>
+    <div class="pair"><select id="from" aria-label="From"></select><select id="to" aria-label="To"></select></div>
+    <button id="send">Request flight</button><p id="reply" role="status"></p>
+  </section>
+  <details id="layers"><summary>Map layers</summary>
+    <label><input type="checkbox" id="lRoutes" checked> Routes and quiet zone</label>
+    <label><input type="checkbox" id="lWind" checked> Moving wind</label>
+    <label><input type="checkbox" id="lBig" checked> Enlarge distant aircraft</label>
+    <label><input type="checkbox" id="lSrc"> Colour buildings by height source</label>
+    <p id="key" hidden><i style="background:#1d7a68"></i>measured roof <i style="background:#3f73b5"></i>tagged or floor count <i style="background:#d99a5b"></i>assumed 18 m</p>
+  </details>
+</aside>
+
+<footer class="card" id="bar">
+  <button id="play" aria-label="Pause">❚❚</button>
+  <div id="rate" role="group" aria-label="Speed"></div>
+  <div id="track"><input type="range" id="time" min="0" step="1" aria-label="Time"><div id="marks"></div></div>
+  <output id="clock"></output>
+  <button id="home">Whole city</button>
+  <p id="news" aria-live="off"></p>
+</footer>
+<p id="credit"></p>
+<p id="load" role="status">Loading the city…</p>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

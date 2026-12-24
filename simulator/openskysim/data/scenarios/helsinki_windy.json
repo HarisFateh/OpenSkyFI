@@ -1,0 +1,9 @@
+{
+  "extends": "helsinki_calm",
+  "title": "Windy winter",
+  "summary": "Strong but flyable wind at -8 °C, with rough air near the rooftops.",
+  "weather": [
+    {"t": 0, "wind": 9, "from_deg": 215, "gust": 14, "temp": -8, "visibility": 9000},
+    {"t": 1200, "wind": 11, "from_deg": 240, "gust": 16, "temp": -8, "visibility": 6000}
+  ]
+}

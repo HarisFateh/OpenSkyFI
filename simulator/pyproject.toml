@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openskysim"
+version = "0.1.0"
+description = "Open-source urban air mobility traffic simulator, starting with Helsinki"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+rl = ["gymnasium>=0.29"]
+dev = ["pytest>=7", "gymnasium>=0.29"]
+
+[project.scripts]
+openskysim = "openskysim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["openskysim*"]
+
+[tool.setuptools.package-data]
+openskysim = ["data/*.json", "data/scenarios/*.json", "web/*", "web/vendor/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'simulator/**', '.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -26,6 +26,10 @@ jobs:
         run: |
           pip install .
           python scripts/build_web_h3.py --out docs/data/hex
+      - name: Record simulator runs for the 3D view
+        run: |
+          pip install ./simulator
+          openskysim site docs/simulator
       - name: Build attributed Helsinki H3 observations
         continue-on-error: true
         run: |
