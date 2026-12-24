@@ -27,7 +27,15 @@ $("view").append(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 2, 24000);
 const controls = new OrbitControls(camera, renderer.domElement);
-Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.52, minDistance: 40, maxDistance: 9000 });
+Object.assign(controls, { enableDamping: true, dampingFactor: 0.1, maxPolarAngle: 1.52, minDistance: 40, maxDistance: 9000, screenSpacePanning: false });
+// As on a map: drag moves over the ground, right-drag (or Ctrl, Shift or Cmd with drag) turns and tilts.
+// While following an aircraft there is nowhere to move to, so a plain drag turns around it instead.
+function dragMode(orbit) {
+  controls.mouseButtons = { LEFT: orbit ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.touches = { ONE: orbit ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  controls.zoomToCursor = !orbit;
+}
+dragMode(false);
 const hemi = new THREE.HemisphereLight(0xeaf5ff, 0xa9a595, 1.45);
 const sun = new THREE.DirectionalLight(0xfff3e0, 3);
 sun.position.set(-3500, 4000, 3500);
@@ -54,7 +62,7 @@ addEventListener("resize", resize);
 resize();
 
 function overview(jump) {
-  follow = false;
+  chase("");
   const far = innerWidth > 760 ? 1 : 1.45;
   view = { pos: new THREE.Vector3(-1500 * far, 1250 * far, 2300 * far), at: new THREE.Vector3(150, 0, -250) };
   if (jump) { camera.position.copy(view.pos); controls.target.copy(view.at); view = null; }
@@ -97,7 +105,7 @@ function ribbon(lines, color, y, order, extra = 0) {
 // Plaster colours of central Helsinki. Picked by position so they never change between visits.
 const PLASTER = ["#f2e3bd", "#ecd9b4", "#f4ecdc", "#e8cdb0", "#dfe0d6", "#e9dcc6", "#f0e6cf", "#d9d3c6"].map((c) => new THREE.Color(c));
 const SOURCE = { "measured roof": "#1d7a68", "tagged height": "#3f73b5", "from floor count": "#3f73b5", assumed: "#d99a5b" };
-let paint;
+let paint, area = [-3000, -3000, 3000, 3000];
 function city(world) {
   const pos = [], nor = [], real = [], bySource = [];
   const put = (p, n, c, s, shade) => {
@@ -138,6 +146,7 @@ function city(world) {
   const grid = new THREE.GridHelper(20000, 80, "#b3c0bb", "#b9c5c0"); // 250 m squares, for a sense of speed
   grid.position.y = -0.9;
   scene.add(grid);
+  area = world.tiles[0];
   // The mapped area sits as a sheet on blank ground, so it is plain where the map data ends.
   flat(world.tiles.map(([a, b, c, d]) => [[[a, b], [c, b], [c, d], [a, d]]]), "#e9e6da", 0, 1).receiveShadow = true;
   flat(world.green, "#a9c98f", 0.05, 2);
@@ -227,6 +236,7 @@ function model() {
 const TRAIL = 90;
 let craft = [];
 function fleet(run) {
+  if (follow) chase("");
   craft.forEach((c) => { c.g.removeFromParent(); c.trail.removeFromParent(); c.stem.removeFromParent(); });
   craft = run.aircraft.map((id, i) => {
     const g = model();
@@ -265,7 +275,7 @@ function blow(w, dt) {
 }
 
 /* ---------- data source ---------- */
-let config, run, frames = [], events = [], t = 0, playing = true, rate = 4, selected = -1, follow = false, view = null, live = false;
+let config, run, frames = [], events = [], t = 0, playing = true, rate = 4, selected = -1, follow = "", view = null, live = false;
 let seen = 0, epoch = -1, lastPoll = 0, manualUntil = 0;
 const post = (body) => fetch("api/command", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
 
@@ -367,7 +377,8 @@ function panels(f, rows) {
     text("acP", r[COL.kw] < 0 ? `charging, ${-r[COL.kw]} kW` : `${r[COL.kw]} kW`);
     text("acS", `${Math.round(r[COL.soc])}%`);
     $("acBar").style.width = `${r[COL.soc]}%`;
-    text("follow", follow ? "Stop following" : "Follow in 3D");
+    $("follow").setAttribute("aria-pressed", follow === "chase");
+    $("cockpit").setAttribute("aria-pressed", follow === "cockpit");
   }
 }
 function sliders(w) {
@@ -409,13 +420,17 @@ function draw(now) {
     if (wind.visible && !calm) blow(w, playing ? dt * Math.min(rate, 4) : 0);
     if (now - uiAt > 120) { uiAt = now; panels({ ...a, w }, a.a); }
   }
+  steer(dt);
   if (view) {
     const s = 1 - Math.exp(-dt * 4);
     camera.position.lerp(view.pos, s);
     controls.target.lerp(view.at, s);
     if (camera.position.distanceTo(view.pos) < 5) view = null;
   }
-  controls.update();
+  if (follow !== "cockpit") {
+    controls.update();
+    keepInside();
+  }
   place();
   renderer.render(scene, camera);
 }
@@ -452,7 +467,13 @@ function paintCraft(a, b, k, lo, dt) {
       }
       P.needsUpdate = C.needsUpdate = true;
     }
-    if (i === selected && follow) {
+    c.g.visible = !(i === selected && follow === "cockpit");
+    if (i === selected && follow === "cockpit") {
+      const yaw = c.g.rotation.y + look.yaw, cos = Math.cos(look.pitch);
+      camera.position.copy(c.g.position).add(new THREE.Vector3(Math.cos(c.g.rotation.y) * 4, 2, -Math.sin(c.g.rotation.y) * 4));
+      controls.target.copy(camera.position).add(new THREE.Vector3(Math.cos(yaw) * cos, Math.sin(look.pitch), -Math.sin(yaw) * cos).multiplyScalar(100));
+      camera.lookAt(controls.target);
+    } else if (i === selected && follow) {
       const move = c.g.position.clone().sub(old);
       if (move.length() < 400) camera.position.add(move);
       controls.target.copy(c.g.position);
@@ -462,6 +483,8 @@ function paintCraft(a, b, k, lo, dt) {
 function place() {
   const w = innerWidth, h = innerHeight;
   camera.updateMatrixWorld();
+  const to = tmp.copy(controls.target).sub(camera.position);
+  $("rose").setAttribute("transform", `rotate(${(-Math.atan2(to.x, -to.z) * 180) / Math.PI})`);
   for (const g of tags) {
     tmp.copy(g.at).project(camera);
     const show = g.on && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && (!g.zone || routeGroup.visible);
@@ -471,28 +494,121 @@ function place() {
 }
 
 /* ---------- controls ---------- */
-function select(i, chase) {
-  selected = i;
-  follow = i >= 0 && chase;
-  view = null;
-  if (follow) {
-    const c = craft[i].g, yaw = c.rotation.y;
-    camera.position.copy(c.position).add(new THREE.Vector3(-Math.cos(yaw) * 130, 55, Math.sin(yaw) * 130));
-    controls.target.copy(c.position);
-  }
+const look = { yaw: 0, pitch: -0.18 };
+// "" is the free camera, "chase" stays behind the selected aircraft, "cockpit" sits in it.
+function chase(mode) {
+  const c = craft[selected]?.g, was = follow;
+  follow = c ? mode : "";
+  controls.enabled = follow !== "cockpit";
+  dragMode(follow === "chase");
+  camera.fov = follow === "cockpit" ? 62 : 42;
+  resize();
+  if (follow) view = null;
+  if (follow === "cockpit") Object.assign(look, { yaw: 0, pitch: -0.18 });
+  if (!c || (was !== "cockpit" && follow !== "chase")) return;
+  // Step back behind the aircraft, also when leaving the cockpit.
+  const yaw = c.rotation.y;
+  camera.position.copy(c.position).add(new THREE.Vector3(-Math.cos(yaw) * 130, 55, Math.sin(yaw) * 130));
+  controls.target.copy(c.position);
 }
+function select(i, mode = "") {
+  if (follow) chase("");
+  selected = i;
+  if (mode) chase(mode);
+}
+
+/* Moving the view: keys and the on-screen buttons do the same things, for as long as they are held. */
+const KEYS = {
+  KeyW: "forward", ArrowUp: "forward", KeyS: "back", ArrowDown: "back", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
+  KeyQ: "turnLeft", KeyE: "turnRight", KeyR: "tiltUp", KeyF: "tiltDown", Equal: "zoomIn", NumpadAdd: "zoomIn", Minus: "zoomOut", NumpadSubtract: "zoomOut",
+};
+const held = new Map(); // what holds an action down (a key or a button) -> the action
+const typing = (el) => el.matches?.("input, select, textarea");
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+  if (e.code === "Escape") { if (follow) chase(""); return; }
+  if (!KEYS[e.code]) return;
+  held.set(e.code, KEYS[e.code]);
+  e.preventDefault();
+});
+addEventListener("keyup", (e) => held.delete(e.code));
+addEventListener("blur", () => held.clear());
+document.querySelectorAll("#nav button").forEach((b) => {
+  const go = b.dataset.go;
+  if (!go) return;
+  b.onpointerdown = (e) => { held.set(b, go); b.setPointerCapture(e.pointerId); };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => held.delete(b);
+  b.oncontextmenu = (e) => e.preventDefault();
+  b.onclick = (e) => { if (e.detail === 0) { held.set(b, go); steer(0.25); held.delete(b); } }; // Enter or Space
+});
+const UP = new THREE.Vector3(0, 1, 0), ball = new THREE.Spherical();
+function steer(dt) {
+  if (!held.size) return;
+  const on = new Set(held.values()), axis = (a, b) => on.has(a) - on.has(b);
+  view = null;
+  $("hint").hidden = true;
+  if (follow === "cockpit") {
+    look.yaw += (axis("turnLeft", "turnRight") + axis("left", "right")) * dt * 1.2;
+    look.pitch = THREE.MathUtils.clamp(look.pitch + (axis("tiltUp", "tiltDown") + axis("forward", "back")) * dt, -1.3, 0.9);
+    return;
+  }
+  const along = axis("forward", "back"), side = axis("right", "left");
+  if ((along || side) && follow) chase("");
+  const arm = camera.position.clone().sub(controls.target);
+  if (along || side) {
+    const ahead = new THREE.Vector3(-arm.x, 0, -arm.z).normalize(), right = ahead.clone().cross(UP);
+    const step = ahead.multiplyScalar(along).add(right.multiplyScalar(side)).normalize().multiplyScalar(Math.max(arm.length(), 150) * 0.8 * dt);
+    camera.position.add(step);
+    controls.target.add(step);
+  }
+  ball.setFromVector3(arm);
+  ball.theta += axis("turnRight", "turnLeft") * dt * 1.2;
+  ball.phi = THREE.MathUtils.clamp(ball.phi + axis("tiltUp", "tiltDown") * dt * 0.8, 0.02, controls.maxPolarAngle);
+  ball.radius = THREE.MathUtils.clamp(ball.radius * Math.exp(axis("zoomOut", "zoomIn") * dt * 1.6), controls.minDistance, controls.maxDistance);
+  camera.position.setFromSpherical(ball).add(controls.target);
+}
+function keepInside() { // do not drift away from the map
+  const [x0, y0, x1, y1] = area, p = controls.target;
+  const dx = THREE.MathUtils.clamp(p.x, x0, x1) - p.x, dz = THREE.MathUtils.clamp(p.z, -y1, -y0) - p.z;
+  if (!dx && !dz) return;
+  p.x += dx; p.z += dz;
+  camera.position.x += dx; camera.position.z += dz;
+}
+
 let down;
-renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; view = null; });
-renderer.domElement.addEventListener("pointerup", (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-  const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
+const ray = new THREE.Raycaster();
+const aim = (e) => ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), camera);
+const canvas = renderer.domElement;
+canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; view = null; $("hint").hidden = true; });
+canvas.addEventListener("wheel", () => { view = null; $("hint").hidden = true; }, { passive: true });
+canvas.addEventListener("pointermove", (e) => {
+  if (follow !== "cockpit" || !e.buttons) return;
+  look.yaw += e.movementX * 0.004;
+  look.pitch = THREE.MathUtils.clamp(look.pitch + e.movementY * 0.004, -1.3, 0.9);
+});
+canvas.addEventListener("pointerup", (e) => {
+  if (!down || e.button !== 0 || follow === "cockpit" || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  aim(e);
   const hit = ray.intersectObjects(craft.map((c) => c.hit))[0];
-  if (hit) select(hit.object.userData.i, false);
+  if (hit) select(hit.object.userData.i);
+});
+canvas.addEventListener("dblclick", (e) => { // fly closer to the spot
+  if (follow) return;
+  aim(e);
+  const spot = ray.ray.intersectPlane(new THREE.Plane(UP, 0), new THREE.Vector3());
+  if (!spot || Math.hypot(spot.x, spot.z) > 9000) return;
+  const arm = camera.position.clone().sub(controls.target);
+  view = { at: spot, pos: spot.clone().add(arm.setLength(Math.max(arm.length() * 0.45, 250))) };
 });
 $("close").onclick = () => select(-1);
-$("follow").onclick = () => select(selected, !follow);
+$("follow").onclick = () => chase(follow === "chase" ? "" : "chase");
+$("cockpit").onclick = () => chase(follow === "cockpit" ? "" : "cockpit");
 $("home").onclick = () => overview(false);
+$("north").onclick = () => {
+  if (follow) return;
+  const arm = camera.position.clone().sub(controls.target);
+  view = { at: controls.target.clone(), pos: controls.target.clone().add(new THREE.Vector3(0, arm.y, Math.hypot(arm.x, arm.z))) };
+};
 $("play").onclick = () => {
   playing = !playing;
   $("play").textContent = playing ? "❚❚" : "▶";
@@ -550,8 +666,17 @@ try {
     $("to").selectedIndex = 1;
   } else await choose(c.runs[0].id);
   // ?still stops the loop so that a test can draw single frames.
-  if (new URLSearchParams(location.search).has("still")) window.drawAt = (time, i, chase) => { playing = false; t = time; if (i !== undefined) select(i, chase); clock = performance.now(); uiAt = 0; draw(clock + 16); };
-  else renderer.setAnimationLoop(draw);
+  if (new URLSearchParams(location.search).has("still")) {
+    window.drawAt = (time, i, mode) => {
+      playing = false;
+      t = time;
+      if (i !== undefined) select(i, mode);
+      clock = performance.now();
+      uiAt = 0;
+      draw(clock + 16);
+    };
+    window.viewState = () => ({ position: camera.position.toArray(), target: controls.target.toArray() });
+  } else renderer.setAnimationLoop(draw);
 } catch (error) {
   $("load").hidden = false;
   $("load").textContent = `The view could not start: ${error.message}`;

@@ -30,7 +30,7 @@
     <h2 id="acName"></h2><p id="acDoing"></p>
     <dl><dt>Height</dt><dd id="acZ"></dd><dt>Ground speed</dt><dd id="acV"></dd><dt>Power</dt><dd id="acP"></dd><dt>Battery</dt><dd id="acS"></dd></dl>
     <div class="bar"><i id="acBar"></i></div>
-    <button id="follow">Follow in 3D</button>
+    <div class="pair"><button id="follow">Follow</button><button id="cockpit">Cockpit</button></div>
   </section>
   <section id="board"><h2>Vertiports</h2><ul id="ports"></ul></section>
   <p id="score"></p>
@@ -52,6 +52,14 @@
     <p id="key" hidden><i style="background:#1d7a68"></i>measured roof <i style="background:#3f73b5"></i>tagged or floor count <i style="background:#d99a5b"></i>assumed</p>
   </details>
 </aside>
+
+<nav class="card" id="nav" aria-label="Move the view">
+  <button data-go="turnLeft" aria-label="Turn left" title="Turn left (Q)">↺</button><button data-go="forward" aria-label="Move forward" title="Move forward (W)">↑</button><button data-go="turnRight" aria-label="Turn right" title="Turn right (E)">↻</button>
+  <button data-go="left" aria-label="Move left" title="Move left (A)">←</button><button id="north" aria-label="Face north" title="Face north"><svg viewBox="-12 -12 24 24"><g id="rose"><path d="M0-11 5 0H-5Z" fill="#e4401b"/><path d="M0 11 5 0H-5Z" fill="#9db0b4"/></g></svg></button><button data-go="right" aria-label="Move right" title="Move right (D)">→</button>
+  <button data-go="tiltUp" aria-label="Look towards the horizon" title="Look towards the horizon (R)" class="word">Side</button><button data-go="back" aria-label="Move back" title="Move back (S)">↓</button><button data-go="tiltDown" aria-label="Look down" title="Look down (F)" class="word">Top</button>
+  <button data-go="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button><button data-go="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+</nav>
+<p id="hint"><span class="mouse">Drag to move. Right-drag to turn and tilt. Scroll to zoom. W A S D also move.</span><span class="touch">One finger moves. Two fingers zoom and turn.</span></p>
 
 <footer class="card" id="bar">
   <button id="play" aria-label="Pause">❚❚</button>

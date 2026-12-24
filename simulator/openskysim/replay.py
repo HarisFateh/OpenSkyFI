@@ -76,7 +76,7 @@ def export_site(out, names=None, seed=None):
     (out / "data").mkdir(parents=True, exist_ok=True)
     shutil.copytree(WEB, out, dirs_exist_ok=True)
     runs, world = [], None
-    for name in names or ["helsinki_calm", "helsinki_windy", "helsinki_storm"]:
+    for name in names or ["helsinki_calm", "helsinki_windy", "helsinki_storm", "helsinki_dense"]:
         replay = record(name, seed)
         write_replay(replay, out / "data" / f"{name}.json")
         run = replay["run"]

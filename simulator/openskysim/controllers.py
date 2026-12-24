@@ -59,13 +59,20 @@ class GuidanceController:
             tail = float(obs.wind[:2] @ along)
             cross2 = float(obs.wind[:2] @ obs.wind[:2]) - tail ** 2
             speed = max(np.sqrt(max(obs.cruise_speed ** 2 - cross2, 0.0)) + tail, 3.0)
-            if obs.stop_at_target:
+            if obs.phase == "LANDING":
+                speed = min(speed, 0.8 * dist)
+            elif obs.stop_at_target:
                 speed = min(speed, 0.45 * dist, np.sqrt(2 * self.braking * dist))
             want[:2] = along * speed
         want[2] = np.clip(0.5 * to[2], -obs.descent_limit, obs.climb_limit)
-        if self.avoid and obs.phase in ("ENROUTE", "HOLD"):
+        gain = self.gain
+        if obs.phase == "LANDING":
+            # Hold position firmly in gusts, and only sink while over the pad.
+            gain = 2.0
+            want[2] *= np.clip((4.0 - dist) / 2.0, 0.0, 1.0)
+        if self.avoid and (obs.phase in ("ENROUTE", "HOLD") or (obs.phase == "APPROACH" and dist > 60.0)):
             want += self._avoid(obs)
-        return self.gain * (want - obs.velocity)
+        return gain * (want - obs.velocity)
 
     def _avoid(self, obs):
         need_h, need_v = obs.separation[0] * 1.15, obs.separation[1] * 1.15

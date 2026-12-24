@@ -1,0 +1,8 @@
+{
+  "extends": "helsinki_calm",
+  "title": "Dense",
+  "summary": "A stress test: five times the demand, more aircraft and a single height layer.",
+  "demand_per_hour": 400,
+  "layers": [190],
+  "fleet": {"RAU": 4, "ETE": 3, "KAL": 3, "PAS": 4, "LAN": 4}
+}

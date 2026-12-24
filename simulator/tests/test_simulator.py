@@ -12,6 +12,7 @@ import pytest
 
 from openskysim import GuidanceController, Phase, Simulation, load_scenario
 from openskysim.aircraft import AircraftType
+from openskysim.compare import compare, table
 from openskysim.env import FlightEnv
 from openskysim.replay import record
 from openskysim.scenario import names
@@ -29,7 +30,7 @@ def quiet(**changes):
 
 @pytest.fixture(scope="module")
 def runs():
-    return {n: Simulation(n).run() for n in names()}
+    return {n: Simulation(n).run() for n in names() if n != "helsinki_dense"}
 
 
 # ---- world
@@ -161,9 +162,7 @@ def test_full_vertiports_can_still_swap_traffic():
 
 
 def test_avoidance_prevents_collisions_in_dense_traffic():
-    dense = {**load_scenario("helsinki_calm"), "demand_per_hour": 400, "layers": [190],
-             "fleet": {"RAU": 4, "ETE": 3, "KAL": 3, "PAS": 4, "LAN": 4}}
-    crashes = {avoid: sum(Simulation(dense, GuidanceController(avoid=avoid), seed).run().crashes for seed in range(3))
+    crashes = {avoid: sum(Simulation("helsinki_dense", GuidanceController(avoid=avoid), seed).run().crashes for seed in range(3))
                for avoid in (False, True)}
     assert crashes[True] < crashes[False]
 
@@ -225,6 +224,24 @@ def test_example_controller_runs():
                           str(ROOT / "examples/sampling_mpc.py") + ":SamplingMPC"], capture_output=True, text=True, cwd=ROOT)
     assert out.returncode == 0, out.stderr
     assert json.loads(out.stdout)["crashes"] == 0
+
+
+def test_landings_stay_on_the_pad_in_storm_gusts():
+    gale = [{"t": 0, "wind": 15, "from_deg": 250, "gust": 23, "temp": 0, "visibility": 9999}]
+    flights = []
+    for seed in range(4):
+        sim = Simulation(quiet(weather=gale, limits={"wind": 99, "gust": 99, "visibility": 0, "reserve_soc": 0.2}), seed=seed)
+        flights += [sim.request_flight("RAU", "PAS"), sim.request_flight("ETE", "KAL"), sim.request_flight("LAN", "RAU")]
+        sim.run(600)
+        assert sim.crashes == 0
+    assert max(f.touchdown_error for f in flights) < 3
+
+
+def test_compare_flies_the_same_traffic_with_each_controller():
+    rows = compare(["baseline", "no-avoidance"], ["helsinki_calm"], [1], workers=2)
+    assert [r["controller"] for r in rows] == ["baseline", "no-avoidance"]
+    assert all(r["flights"] > 5 for r in rows)
+    assert len(table(rows).splitlines()) == 4
 
 
 # ---- viewer data

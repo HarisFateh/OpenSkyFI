@@ -16,4 +16,21 @@ jobs:
           python-version: '3.11'
       - run: pip install './simulator[dev]'
       - run: cd simulator && python -m pytest -q
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install ./simulator
       - run: openskysim site site-check
+      - run: npm install --no-save playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          nohup python -m http.server 8765 --directory site-check > /dev/null 2>&1 &
+          cp simulator/tests/viewer_smoke.mjs . && node viewer_smoke.mjs http://127.0.0.1:8765/
