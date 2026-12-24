@@ -58,6 +58,11 @@ def test_vertiports_are_clear_of_buildings():
             assert sim.world.max_height_near(*point, 8) == 0, v.name
 
 
+def test_every_height_layer_clears_the_tallest_building():
+    sim = Simulation("helsinki_calm")
+    assert min(sim.scenario["layers"]) > max(b["h"] for b in sim.world.buildings) + 30
+
+
 def test_routes_go_around_quiet_zones():
     sim = Simulation("helsinki_calm")
     zone = sim.world.zones[0]
@@ -148,16 +153,16 @@ def test_flight_waits_for_enough_battery():
 
 
 def test_full_vertiports_can_still_swap_traffic():
-    fleet = {"RAU": 5, "PAS": 5, "SOR": 1}
+    fleet = {"RAU": 5, "PAS": 5, "KAL": 1}
     sim = Simulation(quiet(fleet=fleet, duration=1500))
-    flights = [sim.request_flight("RAU", "PAS"), sim.request_flight("PAS", "RAU"), sim.request_flight("RAU", "SOR")]
+    flights = [sim.request_flight("RAU", "PAS"), sim.request_flight("PAS", "RAU"), sim.request_flight("RAU", "KAL")]
     sim.run()
     assert all(f.landed for f in flights)
 
 
 def test_avoidance_prevents_collisions_in_dense_traffic():
-    dense = {**load_scenario("helsinki_calm"), "demand_per_hour": 400, "layers": [150],
-             "fleet": {"RAU": 4, "ETE": 3, "SOR": 3, "PAS": 4, "LAN": 4}}
+    dense = {**load_scenario("helsinki_calm"), "demand_per_hour": 400, "layers": [190],
+             "fleet": {"RAU": 4, "ETE": 3, "KAL": 3, "PAS": 4, "LAN": 4}}
     crashes = {avoid: sum(Simulation(dense, GuidanceController(avoid=avoid), seed).run().crashes for seed in range(3))
                for avoid in (False, True)}
     assert crashes[True] < crashes[False]
@@ -172,7 +177,7 @@ class Fall:
 
 def test_a_bad_controller_crashes_only_its_own_aircraft():
     sim = Simulation(quiet())
-    f = sim.request_flight("RAU", "SOR")
+    f = sim.request_flight("RAU", "KAL")
     while f.departed is None:
         sim.step()
     sim.run(sim.t + 15)
@@ -187,7 +192,7 @@ def test_controller_output_is_checked():
         def act(self, obs):
             return [0, float("nan"), 0]
     sim = Simulation(quiet(), Broken())
-    sim.request_flight("RAU", "SOR")
+    sim.request_flight("RAU", "KAL")
     with pytest.raises(ValueError, match="three finite numbers"):
         sim.run(60)
 

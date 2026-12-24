@@ -30,12 +30,13 @@ const controls = new OrbitControls(camera, renderer.domElement);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, maxPolarAngle: 1.52, minDistance: 40, maxDistance: 9000 });
 const hemi = new THREE.HemisphereLight(0xeaf5ff, 0xa9a595, 1.45);
 const sun = new THREE.DirectionalLight(0xfff3e0, 3);
-sun.position.set(-1500, 1700, 1500);
+sun.position.set(-3500, 4000, 3500);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -1500, right: 1700, top: 1500, bottom: -1500, near: 100, far: 6000 });
+Object.assign(sun.shadow.camera, { left: -4600, right: 4600, top: 3800, bottom: -3800, near: 100, far: 12000 });
 sun.shadow.bias = -0.0006;
-sun.target.position.set(300, 0, -350);
+sun.shadow.normalBias = 1.5;
+sun.target.position.set(200, 0, -300);
 scene.add(hemi, sun, sun.target);
 const sky = { clear: new THREE.Color("#c9dfe6"), storm: new THREE.Color("#8b9aa2") };
 scene.background = sky.clear.clone();
@@ -55,7 +56,7 @@ resize();
 function overview(jump) {
   follow = false;
   const far = innerWidth > 760 ? 1 : 1.45;
-  view = { pos: new THREE.Vector3(-900 * far, 900 * far, 1650 * far), at: new THREE.Vector3(170, 0, -60) };
+  view = { pos: new THREE.Vector3(-1500 * far, 1250 * far, 2300 * far), at: new THREE.Vector3(150, 0, -250) };
   if (jump) { camera.position.copy(view.pos); controls.target.copy(view.at); view = null; }
 }
 
@@ -178,14 +179,14 @@ function ports(run) {
     runGroup.add(deck);
     for (const [x, y] of v.pads) { disc(13, "#ffffff", x, y, 0.8); disc(11.4, "#0f6d80", x, y, 1); disc(4, "#ffffff", x, y, 1.2); }
     for (const [x, y] of v.stands) disc(6.5, "#83949a", x, y, 0.8);
-    tag(v.name, V(v.x, v.y, 70));
+    tag(v.name, V(v.x, v.y, 60));
   }
   const line = (pts, color, opacity) => {
     const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color, transparent: true, opacity, dashSize: 26, gapSize: 18 }));
     l.computeLineDistances();
     routeGroup.add(l);
   };
-  for (const r of run.routes) line(r.map(([x, y]) => V(x, y, 120)), "#0f6d80", 0.75);
+  for (const r of run.routes) line(r.map(([x, y]) => V(x, y, 160)), "#0f6d80", 0.75);
   for (const z of run.zones) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(z.radius, z.radius, 230, 64, 1, true), new THREE.MeshBasicMaterial({ color: "#7b4fa3", transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false }));
     m.position.copy(V(z.x, z.y, 115));

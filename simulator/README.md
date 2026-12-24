@@ -1,8 +1,8 @@
 # OpenSkySim
 
-An open-source urban air mobility traffic simulator. Think of SUMO, but for electric air taxis over a city. It starts with central Helsinki.
+An open-source urban air mobility traffic simulator. Think of SUMO, but for electric air taxis over a city. It starts with Helsinki.
 
-![Electric air taxis over central Helsinki](docs/overview.jpg)
+![Electric air taxis over Helsinki](docs/overview.jpg)
 
 ## Start
 
@@ -20,7 +20,7 @@ In the live view you can change the wind and visibility while aircraft are flyin
 
 | Part | Model |
 | --- | --- |
-| City | 496 real building outlines as obstacles and shelter from wind. |
+| City | 6,927 real Helsinki buildings as obstacles and shelter from wind, with coastline, parks and streets. |
 | Vertiports | Pads, parking stands, charging, one take-off or landing at a time, arrivals first. |
 | Flights | Random passenger demand, empty repositioning, routes around quiet zones, height layers by direction, holding when a vertiport is busy. |
 | Motion | 3D point mass with acceleration, climb and airspeed limits and a response lag. |
@@ -65,14 +65,15 @@ Scenarios are JSON files in `openskysim/data/scenarios`: vertiports, fleet, dema
 
 ## What is real and what is assumed
 
-- **Buildings.** 429 outlines come from a small OpenStreetMap extract of central Helsinki. 16 have a tagged height, 132 use their floor count and 281 have no height data, so they are set to 18 m. 67 more are measured roofs from the city's 2019 Kalasatama model. *Colour buildings by height source* in the map layers shows which is which.
+- **Buildings.** Outlines come from the city's building register. 6,041 heights are estimated from the floor count, 52 are measured roofs from the city's 2019 Kalasatama model and 13 are OpenStreetMap height tags. The other 821 have no height data, so houses are set to 12 m and sheds to 4 m. *Colour buildings by height source* in the map layers shows which is which.
+- **Other obstacles.** Chimneys, masts, spires, cranes and trees are missing.
 - **Ground.** It is flat. Measured roofs keep their height above sea level, so they include the height of the ground beneath them.
-- **Map.** The area outside the extract is blank. Pasila and West Harbour have no buildings yet, so flights there meet no obstacles.
+- **Map.** It covers 6.2 × 7.2 km around the Railway Square, from Suomenlinna to north Pasila. The area outside is blank.
 - **Vertiports and the quiet zone** are examples, not proposed or approved sites. Real Helsinki airspace rules are not modelled.
 - **Aircraft.** A generic four-passenger type. Mass, rotor area, wing span and battery size follow [arXiv:2604.06093](https://arxiv.org/abs/2604.06093). Drag, efficiency and motion limits are round assumptions.
 - **Hover in wind.** Hovering aircraft are assumed to face the wind, which lowers hover power. That is why a windy day can use less energy per kilometre.
 - **Weather.** The calm day uses Kaisaniemi's long-term average wind from [Windfinder](https://www.windfinder.com/windstatistics/helsinki), 8 knots from the south-west. Other values, and the operating limits, are assumptions.
-- The built-in controller is a baseline. In very dense traffic it still loses separation and can collide.
+- The built-in controller is a baseline. It loses separation in very dense traffic, and strong storm gusts can push it off the pad.
 
 This is research software. It is not for navigation or operational approval.
 
@@ -80,12 +81,12 @@ This is research software. It is not for navigation or operational approval.
 
 ```bash
 pip install osmium shapely
-python tools/build_helsinki_world.py --osm extract.osm.pbf \
-  --roofs ../docs/data/kalasatama_roofs_preview_3d.geojson --out openskysim/data/helsinki_world.json
+python tools/build_helsinki_world.py --roofs ../docs/data/kalasatama_roofs_preview_3d.geojson \
+  --osm Helsinki.osm.pbf --out openskysim/data/helsinki_world.json
 ```
 
-Any `.osm.pbf` extract works, so a larger area only needs a larger file. The committed one uses `Helsinki.osm.pbf` from the [pyrosm](https://pypi.org/project/pyrosm/) 0.7.0 source package.
+The script downloads from the city's map server, [kartta.hel.fi](https://kartta.hel.fi). `--osm` is optional and only adds tagged heights. The committed file uses `Helsinki.osm.pbf` from the [pyrosm](https://pypi.org/project/pyrosm/) 0.7.0 source package. Change `AREA` in the script to cover more of the city.
 
 ## Licences
 
-Code: MIT, as in the repository. `openskysim/data/helsinki_world.json` contains OpenStreetMap data, © OpenStreetMap contributors, under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and City of Helsinki data under CC BY 4.0. The viewer includes three.js (MIT).
+Code: MIT, as in the repository. `openskysim/data/helsinki_world.json` contains City of Helsinki data (CC BY 4.0) and 13 building heights © OpenStreetMap contributors under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The viewer includes three.js (MIT).

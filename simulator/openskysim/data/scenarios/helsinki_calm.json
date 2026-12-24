@@ -6,18 +6,18 @@
   "dt": 0.25,
   "seed": 7,
   "vertiports": [
-    {"id": "RAU", "name": "Railway Square", "x": -22, "y": -36, "stands": 5, "heading": 2},
-    {"id": "ETE", "name": "South Harbour", "x": 610, "y": -560, "stands": 5, "heading": 80},
-    {"id": "SOR", "name": "Sörnäinen", "x": 1085, "y": 1300, "stands": 4, "heading": 60},
-    {"id": "PAS", "name": "Pasila", "x": -580, "y": 2900, "stands": 5},
-    {"id": "LAN", "name": "West Harbour", "x": -1600, "y": -2300, "stands": 5, "heading": 30}
+    {"id": "RAU", "name": "Railway Square", "x": -30, "y": -48, "stands": 5, "heading": 2},
+    {"id": "ETE", "name": "South Harbour", "x": 545, "y": -535, "stands": 5, "heading": 80},
+    {"id": "KAL", "name": "Kalasatama", "x": 1750, "y": 1500, "stands": 5, "heading": 60},
+    {"id": "PAS", "name": "Pasila", "x": -565, "y": 2700, "stands": 5, "heading": 90},
+    {"id": "LAN", "name": "West Harbour", "x": -1600, "y": -2300, "stands": 5, "heading": 60}
   ],
   "zones": [
     {"name": "Quiet zone (example)", "x": 80, "y": 400, "radius": 190}
   ],
-  "fleet": {"RAU": 3, "ETE": 2, "SOR": 2, "PAS": 3, "LAN": 3},
+  "fleet": {"RAU": 3, "ETE": 2, "KAL": 2, "PAS": 3, "LAN": 3},
   "demand_per_hour": 80,
-  "layers": [120, 150, 180, 210],
+  "layers": [160, 190, 220, 250],
   "separation": {"horizontal": 150, "vertical": 25},
   "limits": {"wind": 12, "gust": 17, "visibility": 1500, "reserve_soc": 0.2},
   "weather": [

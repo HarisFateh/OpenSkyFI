@@ -4,6 +4,7 @@ Frame: local metres, x east, y north, z up from flat ground.
 """
 from __future__ import annotations
 
+import functools
 import heapq
 import json
 import math
@@ -47,6 +48,43 @@ class Zone:
     radius: float
 
 
+def rasterise(buildings):
+    """Building heights on a grid: (lowest corner, heights)."""
+    pts = np.array([p for b in buildings for p in b["rings"][0]] or [[0.0, 0.0]], float)
+    lo = pts.min(0) - CELL
+    nx, ny = np.ceil((pts.max(0) + CELL - lo) / CELL).astype(int) + 1
+    grid = np.zeros((nx, ny), np.float32)
+    for b in buildings:
+        ring = np.array(b["rings"][0], float)
+        i0, j0 = ((ring.min(0) - lo) / CELL).astype(int)
+        i1, j1 = ((ring.max(0) - lo) / CELL).astype(int) + 1
+        cx = (lo[0] + (np.arange(i0, i1) + 0.5) * CELL)[:, None, None]
+        cy = (lo[1] + (np.arange(j0, j1) + 0.5) * CELL)[None, :, None]
+        starts = np.vstack([np.array(r, float) for r in b["rings"]])
+        ends = np.vstack([np.roll(np.array(r, float), -1, 0) for r in b["rings"]])
+        ax, ay, bx, by = *starts.T, *ends.T
+        # Even-odd rule over all rings at once, so courtyards stay open.
+        rise = np.where(by == ay, 1.0, by - ay)
+        crosses = ((ay > cy) != (by > cy)) & (cx < (bx - ax) * (cy - ay) / rise + ax)
+        inside = crosses.sum(2) % 2 == 1
+        block = grid[i0:i1, j0:j1]
+        block[inside] = np.maximum(block[inside], b["h"])
+        # Walls thinner than a cell still count.
+        side = np.roll(ring, -1, 0) - ring
+        n = np.maximum((np.hypot(*side.T) / 2).astype(int), 1) + 1
+        which = np.repeat(np.arange(len(ring)), n)
+        along = (np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)) / np.repeat(n - 1, n)
+        ei, ej = ((ring[which] + side[which] * along[:, None] - lo) / CELL).astype(int).T
+        grid[ei, ej] = np.maximum(grid[ei, ej], b["h"])
+    return lo, grid
+
+
+@functools.lru_cache(maxsize=4)
+def _read(path):
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return raw, rasterise(raw["buildings"])
+
+
 @dataclass
 class World:
     name: str
@@ -54,44 +92,17 @@ class World:
     vertiports: dict
     zones: list = field(default_factory=list)
     raw: dict = field(default_factory=dict)
+    obstacles: tuple = None
 
     def __post_init__(self):
-        self._rasterise()
+        self._lo, self._grid = self.obstacles or rasterise(self.buildings)
 
     @classmethod
     def load(cls, name, vertiports, zones=()):
         path = Path(name) if str(name).endswith(".json") else DATA / f"{name}_world.json"
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw, obstacles = _read(path.resolve())
         ports = {v["id"]: Vertiport(**v) for v in vertiports}
-        return cls(raw["name"], raw["buildings"], ports, [Zone(**z) for z in zones], raw)
-
-    def _rasterise(self):
-        pts = np.array([p for b in self.buildings for p in b["rings"][0]] or [[0.0, 0.0]], float)
-        self._lo = pts.min(0) - CELL
-        nx, ny = np.ceil((pts.max(0) + CELL - self._lo) / CELL).astype(int) + 1
-        self._grid = np.zeros((nx, ny), np.float32)
-        for b in self.buildings:
-            ring = np.array(b["rings"][0], float)
-            i0, j0 = ((ring.min(0) - self._lo) / CELL).astype(int)
-            i1, j1 = ((ring.max(0) - self._lo) / CELL).astype(int) + 1
-            gx, gy = np.meshgrid(np.arange(i0, i1), np.arange(j0, j1), indexing="ij")
-            cx = self._lo[0] + (gx + 0.5) * CELL
-            cy = self._lo[1] + (gy + 0.5) * CELL
-            inside = np.zeros(cx.shape, bool)
-            for r in b["rings"]:  # even-odd rule, so courtyards stay open
-                r = np.array(r, float)
-                for (ax, ay), (bx, by) in zip(r, np.roll(r, -1, 0)):
-                    if ay == by:
-                        continue
-                    crosses = (ay > cy) != (by > cy)
-                    inside ^= crosses & (cx < (bx - ax) * (cy - ay) / (by - ay) + ax)
-            # walls thinner than a cell still count
-            edge = np.vstack([a + (c - a) * np.linspace(0, 1, max(2, int(np.hypot(*(c - a)) / 2)))[:, None]
-                              for a, c in zip(ring, np.roll(ring, -1, 0))])
-            ei, ej = ((edge - self._lo) / CELL).astype(int).T
-            self._grid[ei, ej] = np.maximum(self._grid[ei, ej], b["h"])
-            block = self._grid[i0:i1, j0:j1]
-            block[inside] = np.maximum(block[inside], b["h"])
+        return cls(raw["name"], raw["buildings"], ports, [Zone(**z) for z in zones], raw, obstacles)
 
     def height_at(self, x, y):
         """Building height under a point, 0 on open ground."""

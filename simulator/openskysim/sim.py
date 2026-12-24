@@ -19,6 +19,7 @@ MIDAIR_M = 12.0          # centre to centre
 TERMINAL_M = 350.0       # reduced separation applies this close to a vertiport
 TERMINAL_SEPARATION = (50.0, 15.0)
 PAD_RADIUS_M = 10.0
+CLIMB_M = 450.0          # climb straight up until clear of every roof this close
 SOC_TARGET = 0.8
 
 
@@ -100,7 +101,7 @@ class Simulation:
                            float(self.scenario["separation"]["vertical"]))
         self.limits = self.scenario["limits"]
         ports = self.world.vertiports
-        self.transition = {k: max(60.0, self.world.max_height_near(v.x, v.y, 200.0) + 35.0) for k, v in ports.items()}
+        self.transition = {k: max(60.0, self.world.max_height_near(v.x, v.y, CLIMB_M) + 35.0) for k, v in ports.items()}
         self.routes = {(a, b): self.world.route((ports[a].x, ports[a].y), (ports[b].x, ports[b].y))
                        for a in ports for b in ports if a != b}
         self.hold_angles = {k: self._hold_angles(k) for k in ports}
@@ -407,7 +408,7 @@ class Simulation:
     def _hold_point(self, ac):
         v = self.world.vertiports[ac.port]
         a = self.hold_angles[ac.port][ac.slot % 4]
-        return np.array([v.x + 260 * math.cos(a), v.y + 260 * math.sin(a), 130.0 + 30.0 * (ac.slot // 4)])
+        return np.array([v.x + 260 * math.cos(a), v.y + 260 * math.sin(a), self.transition[ac.port] + 30.0 * (1 + ac.slot // 4)])
 
     def _target(self, ac):
         """(target, the point after it, whether to stop there)"""
